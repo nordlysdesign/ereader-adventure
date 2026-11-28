@@ -1,6 +1,6 @@
 """Assembla le pagine da src/: index.html (l'elenco delle storie) e una pagina per storia (motore, tavole, interfaccia).
 Lo stile di base arriva dalla seconda prova. Uso: python3 scripts/build.py"""
-import os, re, glob, zlib, struct, base64, subprocess
+import json, os, re, glob, zlib, struct, base64, subprocess
 base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..') + os.sep
 v2 = open(base + 'prove/nero-di-seppia/index.html', encoding='utf-8').read()
 css = re.search(r'<style>(.*?)</style>', v2, re.S).group(1)
@@ -354,50 +354,108 @@ for st in STORIES:
     open(base + st['slug'] + '-ascii.html', 'w', encoding='utf-8').write(out)
     print(st['slug'] + '-ascii.html', len(out) // 1024, 'KiB')
 
-cards = ''
-for st in STORIES:
-    cards += """
-      <div class="story" id="s-%(slug)s">
-        <img src="%(img)s" alt="" width="480" height="300">
-        <span class="where">%(where)s</span>
-        <h3>%(title)s</h3>
-        <p>%(blurb)s</p>
-        <div class="mode" data-key="%(key)s" data-code="%(code)d" data-href="%(slug)s.html">
-          <p class="how"><b>Per e-reader</b> · bianco e nero, si scrive o si tocca</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="%(slug)s.html">Comincia</a></p>
-        </div>
-        <div class="mode" data-key="%(key)s-ascii" data-code="%(code)d" data-href="%(slug)s-ascii.html">
-          <p class="how"><b>Per telefono</b> · a caratteri colorati, con filmati e suono, solo a tocchi (%(nota)s)</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="%(slug)s-ascii.html">Comincia</a></p>
-        </div>
-      </div>""" % dict(st, img=png(st['slug'], st['cover']), nota=st['ascii']['nota'])
+# ---------- la pagina iniziale: «la sala buia» ----------
+# In alto la scena d'apertura della storia scelta (viva sul telefono, ferma sull'e-reader), sotto le linguette
+# delle storie, in fondo le due modalità con la loro miniatura. Tutto ES5, niente variabili CSS.
+HOME = dict(
+    via_libera=dict(n='Libro primo', year='1953', hero='faro'),
+    acqua_cheta=dict(n='Libro secondo', year='1957', hero='fermata'),
+)
+film_home = '\n'.join(read(d + 'ascii/' + f) for f in ('film.js', 'film-vialibera-golfo.js', 'film-acqua-a.js'))
+tabs, panels, heros = '', '', ''
+for k, st in enumerate(STORIES):
+    h = HOME[st['slug'].replace('-', '_')]
+    img = png(st['slug'], h['hero'])
+    on = ' on' if k == 0 else ''
+    tabs += '<a class="tab%s" href="#%s" data-i="%d">%s<span>%s</span></a>' % (on, st['slug'], k, h['year'], st['title'])
+    heros += '<img class="still%s" id="still-%d" src="%s" alt="" width="480" height="300">' % (on, k, img)
+    panels += """
+  <div class="panel%(on)s" id="p-%(k)d" data-scene="%(scene)s">
+    <div class="cap"><span class="n">%(n)s</span><h2>%(title)s</h2><span class="w">%(where)s</span></div>
+    <p class="blurb">%(blurb)s</p>
+    <div class="mode f" data-key="%(key)s-ascii" data-code="%(code)d" data-href="%(slug)s-ascii.html">
+      <a class="big" href="%(slug)s-ascii.html"><span class="mini"><img src="%(img)s" alt=""><canvas data-scene="%(scene)s"></canvas></span>
+        <span class="txt"><span class="tag">Per telefono · noir da film</span><b>Guardala come un film</b><span class="d">Scene vive fatte di caratteri e luce, %(meteo)s, musica e suoni.</span><span class="state"></span></span></a>
+      <p class="again"></p>
+    </div>
+    <div class="mode e" data-key="%(key)s" data-code="%(code)d" data-href="%(slug)s.html">
+      <a class="big" href="%(slug)s.html"><span class="mini"><img src="%(img)s" alt=""></span>
+        <span class="txt"><span class="tag">Per e-reader · consigliata su Kindle e Kobo</span><b>Leggila come un libro</b><span class="d">Bianco e nero, ferma, essenziale: si legge e si scrive, come un romanzo.</span><span class="state"></span></span></a>
+      <p class="again"></p>
+    </div>
+  </div>""" % dict(st, on=on, k=k, n=h['n'], scene=h['hero'], img=img, meteo='pioggia' if k == 0 else 'neve')
+
+HOME_CSS = r"""
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #050608; color: #d9d4c7; font-family: 'IBM Plex Mono', Menlo, Consolas, monospace; -webkit-text-size-adjust: 100%; }
+a { color: inherit; }
+.wrap { max-width: 760px; margin: 0 auto; }
+.screen { position: relative; background: #07090d; overflow: hidden; }
+.screen img.still { display: none; width: 100%; height: auto; image-rendering: pixelated; }
+.screen img.still.on { display: block; }
+.screen canvas { display: none; width: 100%; height: auto; }
+.live .screen img.still { visibility: hidden; position: absolute; }
+.live .screen canvas { display: block; }
+.top { padding: 14px 18px 12px; background: #050608; }
+.live .top { position: absolute; left: 0; right: 0; top: 0; padding-bottom: 46px; background: linear-gradient(#050608, rgba(5,6,8,0)); }
+.top .k { font-weight: 600; font-size: 10.5px; letter-spacing: 4px; color: #f5a742; text-transform: uppercase; }
+.top h1 { font: 400 30px 'Old Standard TT', Georgia, serif; letter-spacing: 8px; margin: 4px 0 0; color: #f3ead6; }
+.top h1 i { font-style: italic; letter-spacing: 2px; font-size: 22px; color: #f5a742; margin-left: 6px; }
+.tabs { border-top: 1px solid #1d2128; border-bottom: 1px solid #1d2128; font-size: 0; }
+.tab { display: inline-block; width: 50%; text-align: center; text-decoration: none; color: #7f8794; font: 600 12px 'IBM Plex Mono', monospace; letter-spacing: 2px; padding: 13px 6px 11px; border-bottom: 2px solid transparent; }
+.tab span { display: block; font: italic 400 16px 'Old Standard TT', Georgia, serif; letter-spacing: 0; margin-top: 2px; }
+.tab.on { color: #fff3dc; border-bottom-color: #f5a742; }
+.panel { display: none; padding: 0 0 10px; }
+.panel.on { display: block; }
+.cap { padding: 18px 18px 0; }
+.cap .n { font-weight: 600; font-size: 10.5px; letter-spacing: 3px; color: #f5a742; text-transform: uppercase; }
+.cap h2 { font: 400 42px 'Old Standard TT', Georgia, serif; margin: 2px 0 0; color: #fff3dc; }
+.cap .w { font: italic 16px 'Old Standard TT', Georgia, serif; color: #a99f8b; }
+.blurb { padding: 0 18px; margin: 12px 0 16px; font-size: 13.5px; line-height: 1.6; color: #b8b2a3; }
+.mode { padding: 0 14px; margin: 0 0 10px; }
+.big { display: table; width: 100%; text-decoration: none; border: 1px solid #2a2d33; background: #0b0d12; padding: 10px; }
+.mode.f .big { border-color: #f5a742; }
+.mini { display: table-cell; width: 110px; vertical-align: middle; }
+.mini img, .mini canvas { width: 110px; display: block; image-rendering: pixelated; border: 1px solid #444; }
+.mode.f .mini canvas { display: none; }
+.live .mode.f .mini img { display: none; }
+.live .mode.f .mini canvas { display: block; border-color: #2a2d33; }
+.txt { display: table-cell; vertical-align: middle; padding-left: 14px; }
+.tag { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #f5a742; }
+.mode.e .tag { color: #c9d3de; }
+.txt b { display: block; font: 400 23px 'Old Standard TT', Georgia, serif; color: #fff3dc; margin: 3px 0 2px; }
+.txt .d { display: block; font-size: 12px; line-height: 1.5; color: #9aa3ad; }
+.txt .state { display: block; font-size: 12px; color: #f5a742; margin-top: 4px; }
+.again { margin: 0; text-align: right; }
+.again button { background: none; border: 0; color: #7f8794; font: 400 12px 'IBM Plex Mono', monospace; text-decoration: underline; padding: 6px 2px; cursor: pointer; }
+.again button.on { color: #f5a742; }
+.note { padding: 10px 18px 40px; font-size: 12px; line-height: 1.6; color: #6d7682; }
+@media (max-width: 380px) { .mini, .mini img, .mini canvas { width: 84px; } .txt b { font-size: 20px; } .cap h2 { font-size: 36px; } .top h1 { font-size: 25px; letter-spacing: 6px; } }
+"""
+
 home = r"""<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le storie di Ada Corvi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<title>Ada Corvi · Segnali</title>
+<meta name="description" content="Due noir in quattro capitoli, da leggere e da giocare: Via Libera e Acqua Cheta.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
-<style>%(css)s%(extra)s</style>
+<style>%(css)s</style>
 </head>
 <body>
-<main class="stage">
-  <div class="device">
-    <div class="screen home">
-      <div class="status"><span>Ada Corvi</span><span>Le storie</span></div>
-      <div class="out">
-        <div class="front"><h2>Ada Corvi</h2><span>Due noir da leggere e da giocare, quattro capitoli l'uno</span></div>%(cards)s
-        <p class="note">Si gioca scrivendo, oppure toccando un'azione e poi una parola sottolineata. Ogni storia si gioca in due modi, e ogni modo tiene la sua partita: quello per e-reader è in bianco e nero e fermo, quello per telefono è a colori, si muove e suona. Da dentro una storia si torna qui con STORIE.</p>
-      </div>
-    </div>
-  </div>
-</main>
+<div class="wrap" id="wrap">
+  <div class="screen"><div class="top"><div class="k">Due storie di Ada Corvi</div><h1>ADA CORVI<i>Segnali</i></h1></div>%(heros)s<canvas id="cv"></canvas></div>
+  <div class="tabs" id="tabs">%(tabs)s</div>
+  %(panels)s
+  <p class="note">Ogni storia è una notte in cui Ada deve decidere che segnale mandare. Si gioca scrivendo, oppure toccando un'azione e poi una parola sottolineata. Ogni modo tiene la sua partita; da dentro una storia si torna qui con STORIE.</p>
+</div>
+<script type="text/plain" id="filmjs">%(film)s</script>
 <script>
-/* Legge dal browser a che punto è ogni storia: il capitolo sta nei primi caratteri del codice salvato. */
 (function () {
-  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CAP = ["", "primo", "secondo", "terzo", "quarto"];
+  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CAP = ["", "primo", "secondo", "terzo", "quarto"], SLUG = %(slugs)s, cur = 0, i;
+  function $(id) { return document.getElementById(id); }
   function head(code) {
     var s = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), bits = [], i, v, p = 0;
     function get(n) { var x = 0; for (var k = 0; k < n; k++) { x = x * 2 + (bits[p++] || 0); } return x; }
@@ -405,33 +463,87 @@ home = r"""<!DOCTYPE html>
     for (i = 0; i < 6; i++) { v = ALPHA.indexOf(s.charAt(i)); if (v < 0) { return null; } bits.push((v >> 4) & 1, (v >> 3) & 1, (v >> 2) & 1, (v >> 1) & 1, v & 1); }
     return { story: get(3), ch: get(3), room: get(4), moves: get(10), end: get(3) };
   }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } e.appendChild(document.createTextNode(text)); return e; }
-  var cards = document.getElementsByTagName("div"), i;
-  for (i = 0; i < cards.length; i++) { if (cards[i].className === "mode") { fill(cards[i]); } }
+  function byClass(root, tag, cls) { var a = root.getElementsByTagName(tag), k; for (k = 0; k < a.length; k++) { if ((" " + a[k].className + " ").indexOf(" " + cls + " ") >= 0) { return a[k]; } } return null; }
+  /* a che punto è ogni partita: il capitolo sta nei primi caratteri del codice salvato */
   function fill(card) {
-    var key = card.getAttribute("data-key"), href = card.getAttribute("data-href"), h = null, ends = 0, k, o = null, ps = card.getElementsByTagName("p"), state, go, a, b, txt = "";
-    for (k = 0; k < ps.length; k++) { if (ps[k].className === "state") { state = ps[k]; } if (ps[k].className === "go") { go = ps[k]; } }
+    var key = card.getAttribute("data-key"), href = card.getAttribute("data-href"), h = null, ends = 0, k, o = null, txt = "", b;
     try { h = head(localStorage.getItem(key + ".v1")); o = JSON.parse(localStorage.getItem(key + ".finali") || "null"); } catch (e) { h = null; }
     if (h && h.story !== +card.getAttribute("data-code")) { h = null; }
     if (o) { for (k in o) { if (o.hasOwnProperty(k)) { ends++; } } }
-    if (h && h.moves > 0) { txt = h.end ? "Partita finita. " : "Partita in corso: capitolo " + CAP[h.ch] + ", " + h.moves + " mosse. "; }
-    if (ends) { txt += "Finali trovati: " + ends + " su 5."; }
-    state.appendChild(document.createTextNode(txt));
+    if (h && h.moves > 0) { txt = (h.end ? "Partita finita" : "In corso: capitolo " + CAP[h.ch]) + " · tocca per continuare"; }
+    if (ends) { txt += (txt ? ". " : "") + "Finali trovati: " + ends + " su 5"; }
+    byClass(card, "span", "state").appendChild(document.createTextNode(txt));
     if (!(h && h.moves > 0)) { return; }
-    while (go.firstChild) { go.removeChild(go.firstChild); }
-    a = el("a", "chip main", h.end ? "Riapri" : "Continua"); a.href = href; go.appendChild(a);
     /* da capo: due tocchi, perché si perde la partita */
-    b = el("button", "chip", "Da capo"); b.type = "button";
+    b = document.createElement("button"); b.type = "button"; b.appendChild(document.createTextNode("ricomincia da capo"));
     b.onclick = function () {
       if (b.getAttribute("data-armed")) { window.location.href = href + "#nuova"; return; }
-      b.setAttribute("data-armed", "1"); b.className = "chip on"; b.firstChild.nodeValue = "Sicuro? Tocca ancora";
+      b.setAttribute("data-armed", "1"); b.className = "on"; b.firstChild.nodeValue = "sicuro? tocca ancora";
     };
-    go.appendChild(b);
+    byClass(card, "p", "again").appendChild(b);
   }
+  var divs = document.getElementsByTagName("div");
+  for (i = 0; i < divs.length; i++) { if (/(^| )mode( |$)/.test(divs[i].className)) { fill(divs[i]); } }
+
+  /* le linguette delle storie */
+  var tabs = $("tabs").getElementsByTagName("a"), live = null;
+  function show(k) {
+    var j;
+    cur = k;
+    for (j = 0; j < tabs.length; j++) {
+      tabs[j].className = "tab" + (j === k ? " on" : "");
+      $("p-" + j).className = "panel" + (j === k ? " on" : "");
+      $("still-" + j).className = "still" + (j === k ? " on" : "");
+    }
+    try { localStorage.setItem("ada.storia", String(k)); } catch (e) {}
+    if (live) { live(k); }
+  }
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function (ev) { show(+this.getAttribute("data-i")); if (ev && ev.preventDefault) { ev.preventDefault(); } return false; };
+  }
+  var start = 0, hash = (window.location.hash || "").replace("#", "");
+  for (i = 0; i < SLUG.length; i++) { if (SLUG[i] === hash) { start = i; } }
+  if (!hash) { try { start = +(localStorage.getItem("ada.storia") || 0) || 0; } catch (e) {} }
+  if (start >= SLUG.length) { start = 0; }
+  show(start);
+
+  /* la scena viva: solo dove c'è un browser che regge il movimento, mai sull'e-ink */
+  var ua = navigator.userAgent || "", c = document.createElement("canvas");
+  if (/Kindle|Silk|Kobo|PocketBook|Tolino|Nook|E-?ink|BOOX/i.test(ua) || !window.requestAnimationFrame || !c.getContext || !window.Float32Array) { return; }
+  try { (0, eval)($("filmjs").text); } catch (e) { return; }
+  if (!window.Film) { return; }
+  var big = { c: $("cv") }, minis = [], items, t0 = Date.now(), last = 0;
+  var cvs = document.getElementsByTagName("canvas");
+  for (i = 0; i < cvs.length; i++) { if (cvs[i].getAttribute("data-scene")) { minis.push({ c: cvs[i], scene: cvs[i].getAttribute("data-scene") }); } }
+  items = [big].concat(minis);
+  for (i = 0; i < items.length; i++) { items[i].R = new Film.Renderer(items[i].c); items[i].F = new Film.Frame(); items[i].w = 0; }
+  document.documentElement.className += " live";
+  var scenes = [];
+  for (i = 0; i < SLUG.length; i++) { scenes.push($("p-" + i).getAttribute("data-scene")); }
+  function draw(it, t) {
+    var w = it.c.clientWidth;
+    if (!w) { return; }
+    if (w !== it.w) { it.w = w; it.R.resize(w); }
+    Film.render(it.scene, it.F, t, {}); it.R.draw(it.F, t, null, 0);
+  }
+  live = function (k) { big.scene = scenes[k]; draw(big, (Date.now() - t0) / 1000 + 0.6); };
+  live(cur);
+  for (i = 0; i < minis.length; i++) { draw(minis[i], 0.6); }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { for (var k = 0; k < items.length; k++) { items[k].R.build(); } }); }
+  var frame = 0;
+  function loop() {
+    window.requestAnimationFrame(loop);
+    var now = Date.now(), t, k, m;
+    if (now - last < 50 || document.hidden) { return; }
+    last = now; frame++; t = (now - t0) / 1000 + 0.6;
+    if (window.pageYOffset < big.c.clientHeight) { draw(big, t); }
+    if (frame %% 3 === 0) { for (k = 0; k < minis.length; k++) { m = minis[k]; if (m.c.offsetParent !== null) { draw(m, t); } } }
+  }
+  window.requestAnimationFrame(loop);
 })();
 </script>
 </body>
 </html>
-""" % dict(css=css, extra=extra, cards=cards)
+""" % dict(css=HOME_CSS, heros=heros, tabs=tabs, panels=panels, film=film_home.replace('</script', '<\\/script'), slugs=json.dumps([st['slug'] for st in STORIES]))
 open(base + 'index.html', 'w', encoding='utf-8').write(home)
 print('index.html', len(home) // 1024, 'KiB')

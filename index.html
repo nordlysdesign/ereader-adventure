@@ -2,217 +2,1548 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le storie di Ada Corvi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<title>Ada Corvi · Segnali</title>
+<meta name="description" content="Due noir in quattro capitoli, da leggere e da giocare: Via Libera e Acqua Cheta.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
 <style>
-/* Layout: una scrivania grigia con sopra un e-reader. Dentro lo schermo solo carta e inchiostro:
-   prologo e titoli dei capitoli sono impaginati come un romanzo, il gioco come un terminale.
-   Tema unico per scelta: e' la resa di un pannello e-ink. */
-:root {
-  color-scheme: light;
-  --desk: #c7cbc9;
-  --desk-ink: #23282a;
-  --bezel: #1d2022;
-  --paper: #f1f0ea;
-  --ink: #111111;
-  --ink-soft: #565a5b;
-  --mono: "IBM Plex Mono", "Courier New", Courier, monospace;
-  --serif: "Old Standard TT", "Century Schoolbook", Georgia, serif;
-}
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { background: #c7cbc9; color: #23282a; font-family: "IBM Plex Mono", "Courier New", Courier, monospace; font-size: 14.5px; line-height: 1.5; }
-
-.stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; }
-
-.demo-bar { width: 100%; max-width: 600px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
-.demo-bar h1 { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-weight: 700; font-size: 27px; line-height: 1; margin: 0; letter-spacing: 3px; text-transform: uppercase; }
-.demo-bar p { margin: 4px 0 0; font-size: 12px; }
-.switch { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.seg { display: flex; }
-.seg button { font: 600 12px/1 "IBM Plex Mono", "Courier New", Courier, monospace; color: #23282a; background: transparent; border: 2px solid #23282a; padding: 0 10px; min-height: 32px; cursor: pointer; border-radius: 0; }
-.seg button + button { border-left: 0; }
-.seg button[aria-pressed="true"] { background: #23282a; color: #c7cbc9; }
-
-.device { flex: 1 1 auto; width: 100%; max-width: 600px; min-height: 600px; max-height: 900px; display: flex; background: #1d2022; padding: 22px 22px 40px; border-radius: 18px; }
-.screen { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #f1f0ea; color: #111111; }
-
-.status { display: flex; justify-content: space-between; gap: 12px; background: #111111; color: #f1f0ea; font-weight: 600; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 16px; }
-.status span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ---------- pagina ---------- */
-.out { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 14px 16px 6px; }
-.out p { margin: 0 0 10px; max-width: 64ch; }
-.out .room { font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px; }
-.out .echo { font-weight: 600; margin: 0 0 8px; }
-.out .note { color: #565a5b; font-size: 13px; }
-.out .turn + .turn { border-top: 1px dashed #111111; padding-top: 12px; margin-top: 6px; }
-.kw { font-weight: 600; border-bottom: 2px dotted #111111; cursor: pointer; }
-
-.front { text-align: center; margin: 2px 0 10px; }
-.front h2 { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-size: 30px; letter-spacing: 5px; text-transform: uppercase; margin: 0; line-height: 1.1; text-wrap: balance; }
-.front span { display: block; font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-style: italic; font-size: 15px; margin-top: 2px; }
-.prosa p { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-size: 17.5px; line-height: 1.46; max-width: 60ch; margin: 0 0 9px; }
-.prosa p:first-child::first-letter { float: left; font-weight: 700; font-size: 3.05em; line-height: 0.86; padding: 3px 7px 0 0; }
-
-figure { margin: 2px 0 12px; }
-figure canvas { display: block; margin: 0 auto; border: 2px solid #111111; max-width: 100%; }
-figcaption { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-style: italic; font-size: 14px; text-align: center; margin-top: 5px; }
-
-.sheet { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; margin-bottom: 8px; }
-.sheet figure { flex: 0 0 auto; margin: 0; }
-.sheet figure canvas { border: 0; }
-.sheet figcaption { max-width: 124px; font-size: 12.5px; line-height: 1.25; }
-.sheet .who { flex: 1 1 240px; min-width: 0; }
-.sheet h2 { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 6px; line-height: 1.1; border-bottom: 2px solid #111111; padding-bottom: 4px; }
-.sheet dl { margin: 0; font-size: 13px; line-height: 1.4; }
-.sheet dt { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; margin-top: 6px; }
-.sheet dd { margin: 0; }
-.facts { margin: 0 0 8px; padding: 8px 0 0 18px; border-top: 1px solid #111111; font-size: 13px; }
-.facts-title { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; margin: 0 0 -4px; }
-.end { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-style: italic; font-size: 20px; text-align: center; border-top: 2px solid #111111; border-bottom: 2px solid #111111; padding: 8px 0; margin: 14px 0 10px; }
-.turn-next { display: block; width: 100%; margin: 6px 0 8px; }
-
-/* ---------- comandi ---------- */
-.chip { font: 600 12.5px/1 "IBM Plex Mono", "Courier New", Courier, monospace; color: #111111; background: #f1f0ea; border: 2px solid #111111; border-radius: 0; padding: 0 8px; min-width: 38px; min-height: 36px; cursor: pointer; }
-.chip.on { background: #111111; color: #f1f0ea; }
-.chip:disabled { border-style: dotted; color: #565a5b; cursor: default; }
-.chip.go { min-height: 42px; font-size: 14px; }
-
-.book { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 16px; border-top: 2px solid #111111; }
-.pager { display: flex; align-items: center; gap: 6px; }
-.pager span { font-size: 12px; min-width: 88px; text-align: center; }
-.refs { display: flex; gap: 6px; }
-.screen.rullo .pager { visibility: hidden; }
-
-.rows { display: grid; grid-template-columns: 58px 1fr; gap: 6px 8px; align-items: center; padding: 0 16px; }
-.rows .lab { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #565a5b; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; align-items: center; }
-.chips .spacer { flex: 1 1 auto; }
-.bag { font-size: 13.5px; line-height: 1.9; }
-.bag .sep { padding: 0 7px; color: #565a5b; }
-
-.cmd { display: flex; align-items: center; gap: 8px; padding: 6px 16px 14px; }
-.cmd label { font-weight: 600; font-size: 18px; }
-.cmd input { flex: 1 1 auto; min-width: 0; font: 400 16px/1.2 "IBM Plex Mono", "Courier New", Courier, monospace; color: #111111; background: #f1f0ea; border: 0; border-bottom: 2px solid #111111; border-radius: 0; padding: 6px 2px; }
-.cmd input::placeholder { color: #565a5b; }
-.screen.reading .rows, .screen.reading .cmd { display: none; }
-.screen.reading .book { padding-bottom: 14px; }
-
-button:focus-visible, input:focus-visible, .kw:focus-visible { outline: 3px solid #111111; outline-offset: 2px; }
-.seg button:focus-visible { outline-color: #23282a; }
-
-.foot { width: 100%; max-width: 600px; margin: 0; font-size: 12px; }
-
-@media (max-width: 640px) {
-  .stage { padding: 0; gap: 0; }
-  .demo-bar { padding: 10px 16px; }
-  .demo-bar h1 { font-size: 22px; }
-  .device { padding: 0; border-radius: 0; max-height: none; min-height: 560px; }
-  .foot { padding: 8px 16px; }
-  .rows { grid-template-columns: 1fr; gap: 2px; }
-  .rows .lab { margin-top: 4px; }
-}
-
-/* ---------- terza prova ---------- */
-.switches { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-figure canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
-.sheet figure canvas { border: 2px solid #111111; }
-.chapter { text-align: center; border-top: 2px solid #111111; border-bottom: 2px solid #111111; padding: 10px 0 12px; margin: 4px 0 14px; }
-.chapter span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
-.chapter h2 { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-size: 27px; font-style: italic; font-weight: 400; margin: 2px 0 0; line-height: 1.15; text-wrap: balance; }
-.out .code { font-size: 19px; font-weight: 600; letter-spacing: 2px; border: 2px solid #111111; padding: 10px 12px; text-align: center; word-break: break-all; max-width: none; }
-.people { margin: 0 0 8px; padding-top: 6px; border-top: 1px solid #111111; font-size: 13px; line-height: 1.4; }
-.people dt { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; margin-top: 6px; }
-.people dd { margin: 0; }
-.facts { list-style: square; }
-/* impostazioni: un pannello dentro lo schermo, aperto dal pulsante Aa */
-.book { flex-wrap: wrap; }
-.screen.rullo .pager { display: none; }
-.screen.rullo .book { justify-content: flex-end; }
-.prefs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px 16px 10px; border-top: 2px solid #111111; }
-.prefs.off { display: none; }
-.prefs .switch { color: #111111; }
-.prefs .seg button { color: #111111; border-color: #111111; background: #f1f0ea; }
-.prefs .seg button[aria-pressed="true"] { background: #111111; color: #f1f0ea; }
-.prefs .seg button:focus-visible { outline-color: #111111; }
-.prefs .restart .chip { margin-left: 6px; }
-.prefs-note { width: 100%; margin: 0; font-size: 12px; color: #565a5b; }
-/* cassetto: di base resta solo la riga di comando, il resto si apre con COMANDI */
-.drawer.off { display: none; }
-.drawer { border-top: 2px solid #111111; padding-bottom: 8px; }
-.drawer .book { border-top: 0; }
-.cmd { border-top: 2px solid #111111; padding-top: 8px; }
-.screen.reading .drawer.off { display: block; }
-.screen.reading .drawer .rows, .screen.reading .drawer .refs { display: none; }
-/* dimensione del testo, scelta in Aa */
-.screen.t2 .out { font-size: 17px; } .screen.t2 .out .note { font-size: 15px; } .screen.t2 .prosa p { font-size: 20px; }
-.screen.t3 .out { font-size: 20px; } .screen.t3 .out .note { font-size: 17px; } .screen.t3 .prosa p { font-size: 23px; }
-@media (max-width: 640px) { .stage { min-height: 100%; } .device { min-height: 100%; } }
-/* elenco delle storie */
-.home .out { padding-bottom: 20px; }
-.story { border-top: 2px solid #111111; padding: 14px 0 6px; }
-.story img { display: block; margin: 0 auto 8px; border: 2px solid #111111; width: 100%; max-width: 480px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
-.story h3 { font-family: "Old Standard TT", "Century Schoolbook", Georgia, serif; font-size: 26px; font-style: italic; font-weight: 400; margin: 0; line-height: 1.15; }
-.story .where { display: block; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 2px; }
-.story p { margin: 6px 0 8px; }
-.story .state { font-size: 13px; color: #565a5b; }
-.story .mode { border-top: 1px dashed #111111; padding-top: 8px; margin-top: 4px; }
-.story .mode .how { margin: 0 0 4px; font-size: 13px; }
-.story .mode .state:empty { display: none; }
-.story .go a, .story .go button { display: inline-block; text-decoration: none; line-height: 38px; min-height: 42px; margin: 0 8px 8px 0; padding: 0 14px; font-size: 14px; }
-.story .go a.main { background: #111111; color: #f1f0ea; }
+html, body { margin: 0; padding: 0; background: #050608; color: #d9d4c7; font-family: 'IBM Plex Mono', Menlo, Consolas, monospace; -webkit-text-size-adjust: 100%; }
+a { color: inherit; }
+.wrap { max-width: 760px; margin: 0 auto; }
+.screen { position: relative; background: #07090d; overflow: hidden; }
+.screen img.still { display: none; width: 100%; height: auto; image-rendering: pixelated; }
+.screen img.still.on { display: block; }
+.screen canvas { display: none; width: 100%; height: auto; }
+.live .screen img.still { visibility: hidden; position: absolute; }
+.live .screen canvas { display: block; }
+.top { padding: 14px 18px 12px; background: #050608; }
+.live .top { position: absolute; left: 0; right: 0; top: 0; padding-bottom: 46px; background: linear-gradient(#050608, rgba(5,6,8,0)); }
+.top .k { font-weight: 600; font-size: 10.5px; letter-spacing: 4px; color: #f5a742; text-transform: uppercase; }
+.top h1 { font: 400 30px 'Old Standard TT', Georgia, serif; letter-spacing: 8px; margin: 4px 0 0; color: #f3ead6; }
+.top h1 i { font-style: italic; letter-spacing: 2px; font-size: 22px; color: #f5a742; margin-left: 6px; }
+.tabs { border-top: 1px solid #1d2128; border-bottom: 1px solid #1d2128; font-size: 0; }
+.tab { display: inline-block; width: 50%; text-align: center; text-decoration: none; color: #7f8794; font: 600 12px 'IBM Plex Mono', monospace; letter-spacing: 2px; padding: 13px 6px 11px; border-bottom: 2px solid transparent; }
+.tab span { display: block; font: italic 400 16px 'Old Standard TT', Georgia, serif; letter-spacing: 0; margin-top: 2px; }
+.tab.on { color: #fff3dc; border-bottom-color: #f5a742; }
+.panel { display: none; padding: 0 0 10px; }
+.panel.on { display: block; }
+.cap { padding: 18px 18px 0; }
+.cap .n { font-weight: 600; font-size: 10.5px; letter-spacing: 3px; color: #f5a742; text-transform: uppercase; }
+.cap h2 { font: 400 42px 'Old Standard TT', Georgia, serif; margin: 2px 0 0; color: #fff3dc; }
+.cap .w { font: italic 16px 'Old Standard TT', Georgia, serif; color: #a99f8b; }
+.blurb { padding: 0 18px; margin: 12px 0 16px; font-size: 13.5px; line-height: 1.6; color: #b8b2a3; }
+.mode { padding: 0 14px; margin: 0 0 10px; }
+.big { display: table; width: 100%; text-decoration: none; border: 1px solid #2a2d33; background: #0b0d12; padding: 10px; }
+.mode.f .big { border-color: #f5a742; }
+.mini { display: table-cell; width: 110px; vertical-align: middle; }
+.mini img, .mini canvas { width: 110px; display: block; image-rendering: pixelated; border: 1px solid #444; }
+.mode.f .mini canvas { display: none; }
+.live .mode.f .mini img { display: none; }
+.live .mode.f .mini canvas { display: block; border-color: #2a2d33; }
+.txt { display: table-cell; vertical-align: middle; padding-left: 14px; }
+.tag { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #f5a742; }
+.mode.e .tag { color: #c9d3de; }
+.txt b { display: block; font: 400 23px 'Old Standard TT', Georgia, serif; color: #fff3dc; margin: 3px 0 2px; }
+.txt .d { display: block; font-size: 12px; line-height: 1.5; color: #9aa3ad; }
+.txt .state { display: block; font-size: 12px; color: #f5a742; margin-top: 4px; }
+.again { margin: 0; text-align: right; }
+.again button { background: none; border: 0; color: #7f8794; font: 400 12px 'IBM Plex Mono', monospace; text-decoration: underline; padding: 6px 2px; cursor: pointer; }
+.again button.on { color: #f5a742; }
+.note { padding: 10px 18px 40px; font-size: 12px; line-height: 1.6; color: #6d7682; }
+@media (max-width: 380px) { .mini, .mini img, .mini canvas { width: 84px; } .txt b { font-size: 20px; } .cap h2 { font-size: 36px; } .top h1 { font-size: 25px; letter-spacing: 6px; } }
 </style>
 </head>
 <body>
-<main class="stage">
-  <div class="device">
-    <div class="screen home">
-      <div class="status"><span>Ada Corvi</span><span>Le storie</span></div>
-      <div class="out">
-        <div class="front"><h2>Ada Corvi</h2><span>Due noir da leggere e da giocare, quattro capitoli l'uno</span></div>
-      <div class="story" id="s-via-libera">
-        <img src="data:image/png;base64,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" alt="" width="480" height="300">
-        <span class="where">Porto Scuro, novembre 1953</span>
-        <h3>Via Libera</h3>
-        <p>Il guardiano di Punta Cieca è stato ripescato sotto il molo, e qualcuno vuole il quaderno che teneva. Un faro, quattro segnali, una mezzanotte.</p>
-        <div class="mode" data-key="vialibera" data-code="1" data-href="via-libera.html">
-          <p class="how"><b>Per e-reader</b> · bianco e nero, si scrive o si tocca</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="via-libera.html">Comincia</a></p>
-        </div>
-        <div class="mode" data-key="vialibera-ascii" data-code="1" data-href="via-libera-ascii.html">
-          <p class="how"><b>Per telefono</b> · a caratteri colorati, con filmati e suono, solo a tocchi (tutta la storia)</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="via-libera-ascii.html">Comincia</a></p>
-        </div>
-      </div>
-      <div class="story" id="s-acqua-cheta">
-        <img src="data:image/png;base64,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" alt="" width="480" height="300">
-        <span class="where">Val Sorda, febbraio 1957</span>
-        <h3>Acqua Cheta</h3>
-        <p>Il geologo della diga è caduto dal coronamento, e la Compagnia vuole che sia un suicidio. Un lago che sale, una montagna che si muove, una telefonata sola.</p>
-        <div class="mode" data-key="acquacheta" data-code="2" data-href="acqua-cheta.html">
-          <p class="how"><b>Per e-reader</b> · bianco e nero, si scrive o si tocca</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="acqua-cheta.html">Comincia</a></p>
-        </div>
-        <div class="mode" data-key="acquacheta-ascii" data-code="2" data-href="acqua-cheta-ascii.html">
-          <p class="how"><b>Per telefono</b> · a caratteri colorati, con filmati e suono, solo a tocchi (tutta la storia)</p>
-          <p class="state"></p>
-          <p class="go"><a class="chip main" href="acqua-cheta-ascii.html">Comincia</a></p>
-        </div>
-      </div>
-        <p class="note">Si gioca scrivendo, oppure toccando un'azione e poi una parola sottolineata. Ogni storia si gioca in due modi, e ogni modo tiene la sua partita: quello per e-reader è in bianco e nero e fermo, quello per telefono è a colori, si muove e suona. Da dentro una storia si torna qui con STORIE.</p>
-      </div>
+<div class="wrap" id="wrap">
+  <div class="screen"><div class="top"><div class="k">Due storie di Ada Corvi</div><h1>ADA CORVI<i>Segnali</i></h1></div><img class="still on" id="still-0" src="data:image/png;base64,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" alt="" width="480" height="300"><img class="still" id="still-1" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAEsAQMAAAAhMPIZAAAABlBMVEURERHx8Oo4rRUFAAAHQElEQVR42u2a26rrKhRABV8Ff0XIa8BfF/oq5FeEvAoep1MTb2mbas4+cLZ7rzZd7eiacej0khDydaFkoAzBDxXx3cf4fPj/XhRZ/xD8t/wt/5U+8CxMf8hWc2Dyx2Hxx+DJIwAvvkLd+2NiHM7a240RnG7z4BvN3/8RJmfA1NxvncbNgBm73UEpnQKb/XbjXPkMmFKrbnZ2quQM2IcgbvZERtwEGELQN+vL0BkwhODuZSxK5AwYQnCfcpAo+s56/L0RmBLuj0z2Rl4x6WAr+o6iM+CVyN05e9TFq9sc5a7y2uMzYEWsP/2jU64s+9QRK3N2zfORnAAH+9KpVDVK9jqJD/OV9UfirByGBb6X2h9X3U6y+Co158n4XM1HYRqqh9qUVX1btR148xXEi5ZDR+E1Vkcc0kB/m4c5BTVGFZl/FIZfKAHPAiOSzrbdE/rB0UzikxyDeRrBRWiK/qXbO3kY+oEzWLlpvOdjsDhhGqL20jrw4jbIVKJMhUOwSnXPoN5oeIu3rWSzIcnzIjONwUeXpxB5lNC2Eg+Gzm/aed4MmEUVpJnbwVRLWvzkOhMWWHV8zaIs2NB+DCYgNRMOjS+fpK7VtFWQlDVWTmbCRDgj6hqs4XgGYi6sndVduJ2xq7kwrZIevbNrOQRvetNvliXsOXhZF9FbiojHYW1LVUix71b7QzBdlzY94AP0B/UYzECVumwWNLyEQTYUNRFuVRWR0rLWVPX1IzADVeoSZmkyFUo99A/BrSoiqKra6iOwBlX6sheqPiwmwAJUiU+wUi+9qz3Bx3eMwN5U3Sdpc7hsvgnrXTcVNgJ3midGleeE5fV6KbWrZodgBO6oyr5ZnGHr3jmPwB1VJ0wPWE2HGapShZ027H7HGIIzVeoIlOXS2EMwQ1VXw6r6cM4DsABVtSuurqZTE2GNqvT7sC+Gm9/hMCeFsElnmpxWTFczmyE49MgN/nfykPD/Xg/CYumoorAY2pwtViuz4VyVyjbqcFFEH4T7quIYyx+EWVJVNdrq+QG4r+rfgFlSdS9sNg773BbCJj+d8wisk6qyT671hu18WCRVZeBr2MZyAabPwGgq9kmWwfDLGqYz4UIVOypopQuUYkfng+e78IUqRv356K2zYJgGX6hiMezHYMZOVSp/m0VVj8G0VEV7YfNH4JB5t/Bz5CFWqmKdNfkMGExB2JkrWoZNS5jOgvWpSp9j7OphTAb5xRimmqY9AMMIG8KuZlgsflPdSNZpsD5Vdbfy8k0WFr5WTYIrVaIDi5T9WXZjiBmGK1WsA2eu3nu+B/dVASwutlsmwSxXhR/ElQALF/qoeQwWh6oq+TKpuFMPwkfmrSdTT8NQN6l54pUBGy8RWGI4vOuyYvMXbgyG1nmqqiZsAX53ziPwfqqS/miH4k/EP9r40T0rNn+xj8FW56p0rAgZKo7GxnpZYUOwJLkqIn3xuZXjU6grJ8+yyryMwbZU5bCVHI3l8zn/DBuRp14hvQGYL4IJBV+hOL1WNQRfq1KKQydlWv7g+QsYMy+mIYKOJD4RFQZZPz+/VDUEo6kNH/wxxOuk8hHCpTcdHi7DHoINmNqP1At9EV4vOziMP/SN599hXaraIDTp5OZ0LKDrzTn/DleqvJZlobBuKLb0vvN8D65UadhM2qyzJoUdRt7vPN+DsUceqsS+v8CCUfAG/CL4on1VQ3Clyoct3b47x2LEwdUR93vP92DMvDHskHvhaF9MuR5AWa71/DvcqpLObhj26SrF/dHzDbhW5SPejbclzmKESIPvB8+34MwU9kmIzCdbfZaQnV8X5/w7XKvi4aiZP+PgKz94vgVnqkKoedg2c6Vf7z3fhxtVBpKvH19rV0GW3d1bz3fgWpVuw47P22fPt+BaFUFTi2jvTfjs+RaMprb46LXsGLbJ2ueGD7xzzgMwmsKwl2TE/7hD0XnQ6c8DcKOqE3ZyxiFse94iNQbjCBvDTgPu0m5YhzQM02hSXPIagLHZRQepFUqYScWueHZKrRmRteff4aXI5gZdLSH1LlWnNII6Nw+uxk4LQmDEYXnYWMLkfTZsyRGR7KVegfeBPQuDJ5kPsUfU7mF4p0kVOVWBNfo0DHMK6cK2Rxk6nwzjZekMxj4p2gvNcjKM/ToLScew0z7IUdwDMNziHD35FVFQFe/gzF3JR+CD9ik3qarL9gzsLD/H3F4JrqQr/s+BnQkVAukH0zmDUgZ+GfYY7MLyx8Tty7iJKYtOKZwfBY//82CTBhy45T9u9NS6LsMegi1uY71xVdyS4mXNguPA+kZVnYSnwQuaSqrgIpcos+9xHKdSs2AXBxlV5Z+2vNqwh+C3psrbnWL3nQX7HKy/UpXingXHhVLRJcWFK5Q1C8Yc9JWqmIdnwVK2N5mr/q2UcUU8Cz6W+nhRhq1vVOEkYwoc0+6SUi9pVZWuRKZqCMbRNQ+bojH7Ju4xWLpiOUy+6ZQsyhqDy9R7p0g3BP8DF0hkwNNpe8AAAAAASUVORK5CYII=" alt="" width="480" height="300"><canvas id="cv"></canvas></div>
+  <div class="tabs" id="tabs"><a class="tab on" href="#via-libera" data-i="0">1953<span>Via Libera</span></a><a class="tab" href="#acqua-cheta" data-i="1">1957<span>Acqua Cheta</span></a></div>
+  
+  <div class="panel on" id="p-0" data-scene="faro">
+    <div class="cap"><span class="n">Libro primo</span><h2>Via Libera</h2><span class="w">Porto Scuro, novembre 1953</span></div>
+    <p class="blurb">Il guardiano di Punta Cieca è stato ripescato sotto il molo, e qualcuno vuole il quaderno che teneva. Un faro, quattro segnali, una mezzanotte.</p>
+    <div class="mode f" data-key="vialibera-ascii" data-code="1" data-href="via-libera-ascii.html">
+      <a class="big" href="via-libera-ascii.html"><span class="mini"><img src="data:image/png;base64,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" alt=""><canvas data-scene="faro"></canvas></span>
+        <span class="txt"><span class="tag">Per telefono · noir da film</span><b>Guardala come un film</b><span class="d">Scene vive fatte di caratteri e luce, pioggia, musica e suoni.</span><span class="state"></span></span></a>
+      <p class="again"></p>
+    </div>
+    <div class="mode e" data-key="vialibera" data-code="1" data-href="via-libera.html">
+      <a class="big" href="via-libera.html"><span class="mini"><img src="data:image/png;base64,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" alt=""></span>
+        <span class="txt"><span class="tag">Per e-reader · consigliata su Kindle e Kobo</span><b>Leggila come un libro</b><span class="d">Bianco e nero, ferma, essenziale: si legge e si scrive, come un romanzo.</span><span class="state"></span></span></a>
+      <p class="again"></p>
     </div>
   </div>
-</main>
-<script>
-/* Legge dal browser a che punto è ogni storia: il capitolo sta nei primi caratteri del codice salvato. */
+  <div class="panel" id="p-1" data-scene="fermata">
+    <div class="cap"><span class="n">Libro secondo</span><h2>Acqua Cheta</h2><span class="w">Val Sorda, febbraio 1957</span></div>
+    <p class="blurb">Il geologo della diga è caduto dal coronamento, e la Compagnia vuole che sia un suicidio. Un lago che sale, una montagna che si muove, una telefonata sola.</p>
+    <div class="mode f" data-key="acquacheta-ascii" data-code="2" data-href="acqua-cheta-ascii.html">
+      <a class="big" href="acqua-cheta-ascii.html"><span class="mini"><img src="data:image/png;base64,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" alt=""><canvas data-scene="fermata"></canvas></span>
+        <span class="txt"><span class="tag">Per telefono · noir da film</span><b>Guardala come un film</b><span class="d">Scene vive fatte di caratteri e luce, neve, musica e suoni.</span><span class="state"></span></span></a>
+      <p class="again"></p>
+    </div>
+    <div class="mode e" data-key="acquacheta" data-code="2" data-href="acqua-cheta.html">
+      <a class="big" href="acqua-cheta.html"><span class="mini"><img src="data:image/png;base64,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" alt=""></span>
+        <span class="txt"><span class="tag">Per e-reader · consigliata su Kindle e Kobo</span><b>Leggila come un libro</b><span class="d">Bianco e nero, ferma, essenziale: si legge e si scrive, come un romanzo.</span><span class="state"></span></span></a>
+      <p class="again"></p>
+    </div>
+  </div>
+  <p class="note">Ogni storia è una notte in cui Ada deve decidere che segnale mandare. Si gioca scrivendo, oppure toccando un'azione e poi una parola sottolineata. Ogni modo tiene la sua partita; da dentro una storia si torna qui con STORIE.</p>
+</div>
+<script type="text/plain" id="filmjs">/* ==================================================================
+   PER TELEFONO, STILE «FILM». Una scena non è più composta con sagome:
+   è un'immagine calcolata cella per cella, in luce lineare, come un
+   fotogramma (cielo, superfici illuminate, luci che si sommano, aria
+   che prende la luce, pioggia). Solo alla fine l'immagine si traduce
+   in caratteri: il tono sceglie il carattere, i contorni diventano
+   tratti / | \ -, ogni carattere prende il colore del suo punto, e
+   sotto resta un'ombra dell'immagine.
+
+   Una scena è una funzione (F, t, st). F è il fotogramma:
+     F.n, F.cols, F.rows        quante celle
+     F.X[n], F.Y[n]             il centro di ogni cella, da 0 a 1 (y cresce in giù)
+     F.R, F.G, F.B              la luce delle superfici (lineare: 0.01 è buio, 1 è una lampadina)
+     F.AR, F.AG, F.AB           la luce nell'aria (aloni, fasci, foschia): si somma sopra, e accende la pioggia
+     F.memo(chiave, fn(x, y))   una mappa calcolata una volta sola (che cosa c'è in ogni punto)
+     F.glow, F.cone, F.rain, F.text   luci e pioggia già pronte (più sotto)
+   Le proporzioni: l'immagine è larga 0.9 volte l'altezza. Per avere
+   cerchi tondi si moltiplica la differenza in x per Film.ASPECT.
+   La griglia non tocca il DOM: si prova in Node.
+   ================================================================== */
+var Film = (function () {
+  "use strict";
+  var COLS = 132, ASPECT = 0.9, CELL = 0.6;                 /* CELL: larghezza di un carattere rispetto all'altezza */
+  var ROWS = Math.round(COLS * CELL / ASPECT), N = COLS * ROWS;
+  var RAMP = " .·:;-=+ox0O8B$Q@", UNDER = 0.4, BG = "#07090d";
+  var COLD = [0.55, 0.72, 1], AMB = [1, 0.62, 0.24], WARM = [1, 0.86, 0.6], RED = [1, 0.22, 0.14];
+
+  /* ---------- rumore ---------- */
+  function h2(x, y) { var h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  function noise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y) { return 0.5 * noise(x, y) + 0.27 * noise(x * 2.03 + 7.1, y * 2.03 + 3.3) + 0.15 * noise(x * 4.1 + 1.7, y * 4.1 + 9.2) + 0.08 * noise(x * 8.3 + 5, y * 8.3 + 2); }
+  function sat(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ss(a, b, v) { var k = sat((v - a) / (b - a)); return k * k * (3 - 2 * k); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+
+  /* ---------- il fotogramma ---------- */
+  function Frame() {
+    var i, j;
+    this.cols = COLS; this.rows = ROWS; this.n = N; this.aspect = ASPECT;
+    this.X = new Float32Array(N); this.Y = new Float32Array(N);
+    this.R = new Float32Array(N); this.G = new Float32Array(N); this.B = new Float32Array(N);
+    this.AR = new Float32Array(N); this.AG = new Float32Array(N); this.AB = new Float32Array(N);
+    this.T = [];           /* le scritte: lettere vere sopra l'immagine */
+    this.maps = {};
+    for (j = 0; j < ROWS; j++) { for (i = 0; i < COLS; i++) { this.X[j * COLS + i] = (i + 0.5) / COLS; this.Y[j * COLS + i] = (j + 0.5) / ROWS; } }
+  }
+  var FP = Frame.prototype;
+  FP.clear = function () { this.R.fill(0); this.G.fill(0); this.B.fill(0); this.AR.fill(0); this.AG.fill(0); this.AB.fill(0); this.T.length = 0; };
+  /* una mappa fissa della scena: fn(x, y) dà un numero per cella. Si calcola la prima volta e poi si ritrova */
+  FP.memo = function (key, fn) {
+    var m = this.maps[key], n;
+    if (!m) { m = this.maps[key] = new Float32Array(N); for (n = 0; n < N; n++) { m[n] = fn(this.X[n], this.Y[n]); } }
+    return m;
+  };
+  /* un alone nell'aria intorno a un punto: c è il colore [r, g, b], p la forza, size quanto è largo (0.0004 stretto, 0.01 largo) */
+  FP.glow = function (x, y, c, p, size) {
+    var n, dx, dy, v, X = this.X, Y = this.Y;
+    for (n = 0; n < N; n++) { dx = (X[n] - x) * ASPECT; dy = Y[n] - y; v = p * size / (dx * dx + dy * dy + size); if (v > 0.002) { this.AR[n] += v * c[0]; this.AG[n] += v * c[1]; this.AB[n] += v * c[2]; } }
+  };
+  /* un cono di luce nell'aria, dal punto (x, y) verso il basso (o nella direzione ang, in radianti: 0 è giù, positivo verso destra).
+     spread: quanto si apre (0.36 è un lampione), reach: quanto dura (più alto, più corto) */
+  FP.cone = function (x, y, c, p, spread, reach, ang) {
+    var n, dx, dy, along, across, w, v, X = this.X, Y = this.Y, sa = Math.sin(ang || 0), ca = Math.cos(ang || 0);
+    for (n = 0; n < N; n++) {
+      dx = (X[n] - x) * ASPECT; dy = Y[n] - y; along = dx * sa + dy * ca; if (along <= 0) { continue; }
+      across = dx * ca - dy * sa; w = 0.014 + along * (spread || 0.36);
+      v = p * Math.exp(-(across * across) / (w * w)) / (1 + along * (reach || 7));
+      if (v > 0.002) { this.AR[n] += v * c[0]; this.AG[n] += v * c[1]; this.AB[n] += v * c[2]; }
+    }
+  };
+  /* la pioggia: fili obliqui, quasi invisibili al buio, accesi dove l'aria ha luce. o.amb: quanto si vede al buio, o.k: densità (0..1) */
+  FP.rain = function (t, o) {
+    o = o || {};
+    var n, x, y, col, ph, v, amb = o.amb === undefined ? 0.006 : o.amb, k = o.k === undefined ? 0.45 : o.k, X = this.X, Y = this.Y, AR = this.AR, AG = this.AG, AB = this.AB;
+    for (n = 0; n < N; n++) {
+      x = X[n]; y = Y[n];
+      if (o.x0 !== undefined && (x < o.x0 || x > o.x1 || y < o.y0 || y > o.y1)) { continue; }
+      col = Math.floor((x * ASPECT + y * 0.16) * COLS * 0.92);
+      if (h2(col, 11) > k) { continue; }
+      ph = y * (2.4 + 2 * h2(col, 3)) - t * (2.6 + 1.6 * h2(col, 5)) + h2(col, 9) * 9; ph -= Math.floor(ph);
+      if (ph < 0.16) {
+        v = (1 - ph / 0.16) * (0.4 + 0.6 * h2(col, 13));
+        this.R[n] += v * (amb + AR[n] * 1.6); this.G[n] += v * (amb * 0.9 + AG[n] * 1.6); this.B[n] += v * (amb * 0.8 + AB[n] * 1.6);
+      }
+    }
+  };
+  /* la neve: fiocchi che scendono piano e ondeggiano, su tre piani (lontano piccoli e lenti, vicino grandi e veloci).
+     Al buio si vedono appena; dentro una luce (l'aria del punto) si accendono. o.amb: quanto si vedono al buio, o.k: quanta neve (0..1),
+     o.wind: il vento (fiocchi che vanno di traverso), o.x0, o.x1, o.y0, o.y1: un riquadro (una finestra) fuori dal quale non nevica */
+  FP.snow = function (t, o) {
+    o = o || {};
+    var L, i, n, k = o.k === undefined ? 1 : o.k, amb = o.amb === undefined ? 0.03 : o.amb, wind = o.wind || 0, x, y, sp, sz, cx, cy, ci, cj, a, b, v, X = this.X, Y = this.Y;
+    var x0 = o.x0 === undefined ? 0 : o.x0, x1 = o.x1 === undefined ? 1 : o.x1, y0 = o.y0 === undefined ? 0 : o.y0, y1 = o.y1 === undefined ? 1 : o.y1;
+    for (L = 0; L < 3; L++) {
+      /* un fiocco è sempre una cella sola: due celle accese vicine diventano tratti (una «x»), e la neve sembra un ricamo */
+      sp = [0.035, 0.06, 0.1][L]; sz = 0;
+      for (i = 0; i < Math.round([170, 110, 45][L] * k); i++) {
+        y = (h2(i, 31 + L) + t * sp * (0.8 + 0.4 * h2(i, 7 + L))) % 1;
+        x = (h2(i, 17 + L) + Math.sin(t * (0.5 + h2(i, 3) * 0.6) + i) * 0.012 * (L + 1) + wind * t * sp * 0.5 + 10) % 1;
+        if (x < x0 || x > x1 || y < y0 || y > y1) { continue; }
+        ci = Math.floor(x * COLS); cj = Math.floor(y * ROWS);
+        for (b = 0; b <= sz; b++) {
+          for (a = 0; a <= sz; a++) {
+            if (ci + a >= COLS || cj + b >= ROWS) { continue; }
+            n = (cj + b) * COLS + ci + a;
+            v = ([0.35, 0.6, 1.4][L]) * (amb + (this.AR[n] + this.AG[n] + this.AB[n]) * 0.9);
+            this.R[n] += v * 0.92; this.G[n] += v * 0.96; this.B[n] += v;
+          }
+        }
+      }
+    }
+  };
+  /* lettere vere: (x, y) da 0 a 1, la stringa, il colore, la forza (1 è chiaro) */
+  FP.text = function (x, y, s, c, p) { this.T.push([Math.round(x * COLS - 0.5), Math.round(y * ROWS - 0.5), String(s), c || WARM, p === undefined ? 1 : p]); };
+
+  /* ---------- le scene ---------- */
+  var scenes = {};
+  /* la correzione colore, come al montaggio: dopo che una scena ha calcolato la sua luce, si porta giù l'esposizione e si alza
+     il contrasto intorno a un punto medio (pivot): sotto si scurisce, sopra si schiarisce. Serve alle scene di giorno, che senza
+     vengono chiare e piatte. exp: esposizione (1 = com'è), con: contrasto (1 = com'è), pivot: dove si gira */
+  function grade(F, exp, con, pivot) {
+    var n, k, p = pivot || 0.16, A = [F.R, F.G, F.B, F.AR, F.AG, F.AB], i, v;
+    for (k = 0; k < A.length; k++) { for (n = 0; n < F.n; n++) { v = A[k][n] * exp; A[k][n] = v > 0 ? p * Math.pow(v / p, con) : 0; } }
+  }
+  /* una scena già registrata, con la sua correzione colore: Film.look("id", 0.7, 1.4) */
+  function look(id, exp, con, pivot) {
+    var f = scenes[id];
+    if (!f) { return; }
+    scenes[id] = function (F, t, st) { f(F, t, st); grade(F, exp, con, pivot); };
+  }
+  function add(o) { for (var k in o) { if (o.hasOwnProperty(k)) { scenes[k] = o[k]; } } }
+  function render(id, F, t, st) { F.clear(); scenes[id](F, t, st || {}); return F; }
+
+  /* ---------- la pellicola: dalla luce al fotogramma (0..1), con la camera, la grana, la vignettatura ---------- */
+  function Look() { this.r = new Float32Array(N); this.g = new Float32Array(N); this.b = new Float32Array(N); this.l = new Float32Array(N); this.ch = new Uint16Array(N); this.k = new Float32Array(N); }
+  var STROKE = [45, 47, 124, 92];   /* - / | \ */
+  /* cam = [cx, cy, zoom] in celle della griglia vecchia non serve: qui è [x, y, zoom] da 0 a 1; mix: quanto rimescolare (0..1) */
+  function develop(F, K, t, cam, scr) {
+    var n, i, j, r, g, b, l, c, grain, dx, dy, a, x, y, z = cam ? cam[2] : 1, cx = cam ? cam[0] : 0.5, cy = cam ? cam[1] : 0.5, sx, sy, i0, j0, fx, fy, n0, w00, w10, w01, w11, gx, gy, mag, ang, q, m, nr = RAMP.length - 1, T, s, e;
+    var R = F.R, G = F.G, B = F.B, AR = F.AR, AG = F.AG, AB = F.AB;
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        n = j * COLS + i;
+        if (z !== 1) {
+          /* la camera: si ricampiona l'immagine già calcolata, più stretta intorno a (cx, cy) */
+          sx = ((i + 0.5) / COLS - 0.5) / z + cx; sy = ((j + 0.5) / ROWS - 0.5) / z + cy;
+          sx = sat(sx) * COLS - 0.5; sy = sat(sy) * ROWS - 0.5;
+          i0 = Math.max(0, Math.min(COLS - 2, Math.floor(sx))); j0 = Math.max(0, Math.min(ROWS - 2, Math.floor(sy))); fx = sat(sx - i0); fy = sat(sy - j0); n0 = j0 * COLS + i0;
+          w00 = (1 - fx) * (1 - fy); w10 = fx * (1 - fy); w01 = (1 - fx) * fy; w11 = fx * fy;
+          r = (R[n0] + AR[n0]) * w00 + (R[n0 + 1] + AR[n0 + 1]) * w10 + (R[n0 + COLS] + AR[n0 + COLS]) * w01 + (R[n0 + COLS + 1] + AR[n0 + COLS + 1]) * w11;
+          g = (G[n0] + AG[n0]) * w00 + (G[n0 + 1] + AG[n0 + 1]) * w10 + (G[n0 + COLS] + AG[n0 + COLS]) * w01 + (G[n0 + COLS + 1] + AG[n0 + COLS + 1]) * w11;
+          b = (B[n0] + AB[n0]) * w00 + (B[n0 + 1] + AB[n0 + 1]) * w10 + (B[n0 + COLS] + AB[n0 + COLS]) * w01 + (B[n0 + COLS + 1] + AB[n0 + COLS + 1]) * w11;
+        } else { r = R[n] + AR[n]; g = G[n] + AG[n]; b = B[n] + AB[n]; }
+        dx = (i + 0.5) / COLS - 0.5; dy = (j + 0.5) / ROWS - 0.5; a = (1 - 0.55 * (dx * dx + dy * dy)) * (1 + (h2(n, Math.floor(t * 12)) - 0.5) * 0.12);
+        r = Math.pow(1 - Math.exp(-r * 1.5 * a), 0.78); g = Math.pow(1 - Math.exp(-g * 1.5 * a), 0.78); b = Math.pow(1 - Math.exp(-b * 1.5 * a), 0.78);
+        K.r[n] = r; K.g[n] = g; K.b[n] = b; K.l[n] = 0.3 * r + 0.55 * g + 0.15 * b;
+      }
+    }
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        n = j * COLS + i; l = K.l[n]; c = 0;
+        if (l > 0.05) {
+          c = RAMP.charCodeAt(Math.min(nr, Math.max(1, Math.round(Math.pow(l, 0.7) * nr))));
+          if (i > 0 && j > 0 && i < COLS - 1 && j < ROWS - 1 && l > 0.09 && l < 0.8) {
+            gx = K.l[n + 1] - K.l[n - 1] + 0.5 * (K.l[n + 1 - COLS] - K.l[n - 1 - COLS] + K.l[n + 1 + COLS] - K.l[n - 1 + COLS]);
+            gy = K.l[n + COLS] - K.l[n - COLS] + 0.5 * (K.l[n + COLS - 1] - K.l[n - COLS - 1] + K.l[n + COLS + 1] - K.l[n - COLS + 1]);
+            mag = Math.sqrt(gx * gx + gy * gy);
+            if (mag > 0.2) { ang = Math.atan2(gy, gx / CELL) + Math.PI / 2; q = Math.round(ang / (Math.PI / 4)); c = STROKE[((q % 4) + 4) % 4]; }
+          }
+        }
+        m = Math.max(K.r[n], K.g[n], K.b[n], 0.001);
+        K.ch[n] = c; K.k[n] = Math.min(1 / m, 2.4);       /* il colore del carattere è quello del punto, tirato su: il segno copre poca superficie */
+      }
+    }
+    /* le scritte (solo a camera ferma: ricampionate non si leggerebbero) */
+    if (z === 1) {
+      for (T = 0; T < F.T.length; T++) {
+        s = F.T[T];
+        for (e = 0; e < s[2].length; e++) {
+          i = s[0] + e; j = s[1]; if (i < 0 || j < 0 || i >= COLS || j >= ROWS || s[2].charAt(e) === " ") { continue; }
+          n = j * COLS + i; K.ch[n] = s[2].charCodeAt(e); K.r[n] = s[3][0] * s[4]; K.g[n] = s[3][1] * s[4]; K.b[n] = s[3][2] * s[4]; K.k[n] = 1;
+        }
+      }
+    }
+    /* cambio di scena: i caratteri si rimescolano e si ricompongono */
+    if (scr > 0) {
+      e = Math.floor(t * 20);
+      for (n = 0; n < N; n++) { if (h2(n, 77) < scr) { K.ch[n] = 33 + Math.floor(h2(n, e) * 90); a = 0.1 + 0.3 * h2(n + 3, e) * scr; K.r[n] = a * 0.7; K.g[n] = a * 0.85; K.b[n] = a; K.k[n] = 1; } }
+    }
+    return K;
+  }
+  /* i caratteri come testo: per le prove, e per guardare una scena nel terminale */
+  function dump(F, t) {
+    var K = develop(F, new Look(), t || 0, null, 0), out = [], j, i, s;
+    for (j = 0; j < ROWS; j++) { s = ""; for (i = 0; i < COLS; i++) { s += K.ch[j * COLS + i] ? String.fromCharCode(K.ch[j * COLS + i]) : " "; } out.push(s); }
+    return out.join("\n");
+  }
+
+  /* ---------- dal fotogramma allo schermo ---------- */
+  function Renderer(canvas) {
+    this.c = canvas; this.ctx = canvas.getContext("2d"); this.cw = 0; this.K = new Look();
+    this.mask = document.createElement("canvas"); this.mctx = this.mask.getContext("2d");
+    this.small = document.createElement("canvas"); this.small.width = COLS; this.small.height = ROWS; this.sctx = this.small.getContext("2d"); this.simg = this.sctx.createImageData(COLS, ROWS);
+    this.glow = document.createElement("canvas"); this.glow.width = COLS; this.glow.height = ROWS; this.gctx = this.glow.getContext("2d"); this.gimg = this.gctx.createImageData(COLS, ROWS);
+  }
+  var RP = Renderer.prototype;
+  RP.resize = function (cssW) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 3), cw = Math.max(2, Math.round(cssW * dpr / COLS));
+    if (cw === this.cw) { return; }
+    this.cw = cw; this.ch = Math.round(cw / CELL);
+    this.c.width = COLS * cw; this.c.height = ROWS * this.ch; this.mask.width = this.c.width; this.mask.height = this.c.height;
+    this.build();
+  };
+  RP.build = function () {
+    var chars = "", i, g, cw = this.cw, ch = this.ch;
+    if (!cw) { return; }
+    for (i = 33; i < 127; i++) { chars += String.fromCharCode(i); }
+    chars += "·";
+    this.atlas = document.createElement("canvas"); this.atlas.width = cw * chars.length; this.atlas.height = ch;
+    g = this.atlas.getContext("2d");
+    g.font = "600 " + Math.max(4, Math.round(ch * 0.95)) + "px 'IBM Plex Mono', Menlo, Consolas, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+    for (i = 0; i < chars.length; i++) { g.fillText(chars.charAt(i), i * cw + cw / 2, ch / 2 + 1); }
+    this.amap = {};
+    for (i = 0; i < chars.length; i++) { this.amap[chars.charCodeAt(i)] = i; }
+  };
+  RP.draw = function (F, t, cam, scr) {
+    var K = develop(F, this.K, t, cam, scr || 0), ctx = this.ctx, mctx = this.mctx, cw = this.cw, ch = this.ch, d = this.simg.data, gd = this.gimg.data, n, i, j, c, sx, k, W = this.c.width, H = this.c.height;
+    for (n = 0; n < N; n++) {
+      k = K.k[n];
+      d[n * 4] = Math.min(255, K.r[n] * k * 255); d[n * 4 + 1] = Math.min(255, K.g[n] * k * 255); d[n * 4 + 2] = Math.min(255, K.b[n] * k * 255); d[n * 4 + 3] = 255;
+      gd[n * 4] = K.r[n] * 255; gd[n * 4 + 1] = K.g[n] * 255; gd[n * 4 + 2] = K.b[n] * 255; gd[n * 4 + 3] = 255;
+    }
+    this.sctx.putImageData(this.simg, 0, 0); this.gctx.putImageData(this.gimg, 0, 0);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    /* sotto i caratteri, un'ombra dell'immagine */
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = UNDER; ctx.drawImage(this.glow, 0, 0, W, H); ctx.globalAlpha = 1;
+    /* i caratteri in bianco, poi il colore passato attraverso di loro */
+    mctx.globalCompositeOperation = "source-over"; mctx.clearRect(0, 0, W, H);
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        c = K.ch[j * COLS + i]; if (!c) { continue; }
+        sx = this.amap[c]; if (sx === undefined) { continue; }
+        mctx.drawImage(this.atlas, sx * cw, 0, cw, ch, i * cw, j * ch, cw, ch);
+      }
+    }
+    mctx.globalCompositeOperation = "source-in"; mctx.imageSmoothingEnabled = false; mctx.drawImage(this.small, 0, 0, W, H);
+    ctx.drawImage(this.mask, 0, 0);
+    /* l'alone delle luci, sopra tutto */
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.22; ctx.drawImage(this.glow, -cw * 2, -ch, W + cw * 4, H + ch * 2);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  };
+
+  /* ---------- un reperto: la tavoletta dell'e-reader sotto una lampada ----------
+     g è la tavola a un bit (g.w, g.h, g.d: 1 = inchiostro). Diventa un oggetto di carta chiara sotto una luce calda
+     che cade dall'alto a sinistra e sfuma nel buio: poco movimento (la lampada respira, un po' di polvere nella luce). */
+  function plate(F, g, t, label) {
+    var n, x, y, u, v, px, py, i0, j0, ink, s, a, b, lx = 0.34 + 0.02 * Math.sin(t * 0.4), ly = 0.3 + 0.015 * Math.cos(t * 0.33), dx, dy, lit, fl = 0.92 + 0.08 * noise(t * 1.7, 3), paper, k, hgt = Math.min(g.h, 66);
+    var x0 = 0.06, x1 = 0.94, y0 = 0.5 - (x1 - x0) * ASPECT * hgt / g.w / 2, y1 = 0.5 + (x1 - x0) * ASPECT * hgt / g.w / 2;
+    F.clear();
+    for (n = 0; n < N; n++) {
+      x = F.X[n]; y = F.Y[n];
+      dx = (x - lx) * ASPECT; dy = y - ly; lit = fl * 1.1 / (1 + (dx * dx + dy * dy) * 9);
+      /* il tavolo intorno: legno scuro, che prende appena la luce */
+      k = 0.03 * (0.7 + 0.6 * noise(x * 4, y * 90));
+      if (x > x0 && x < x1 && y > y0 && y < y1) {
+        u = (x - x0) / (x1 - x0) * g.w; v = (y - y0) / (y1 - y0) * hgt;
+        /* l'inchiostro, ammorbidito su un intorno: i retini diventano mezzi toni */
+        ink = 0; s = 0;
+        for (b = -1; b <= 1; b++) { for (a = -1; a <= 1; a++) { px = Math.floor(u + a * 0.8); py = Math.floor(v + b * 0.8); if (px >= 0 && py >= 0 && px < g.w && py < hgt) { ink += g.d[py * g.w + px]; s++; } } }
+        ink = s ? ink / s : 0;
+        paper = 0.5 * (0.9 + 0.2 * noise(x * 40, y * 40)) * (1 - 0.94 * ink);
+        k = 0.012 + paper;
+        /* l'ombra del bordo, in basso a destra */
+      } else if (x > x0 + 0.012 && x < x1 + 0.012 && y > y0 + 0.012 && y < y1 + 0.014) { k *= 0.3; }
+      F.R[n] = k * lit * 1.0; F.G[n] = k * lit * 0.74; F.B[n] = k * lit * 0.46;
+      /* un filo di freddo dall'altra parte, perché le ombre non siano morte */
+      a = 0.012 * ss(0.3, 1, x) * (x > x0 && x < x1 && y > y0 && y < y1 ? 1 : 0.4);
+      F.R[n] += a * 0.5; F.G[n] += a * 0.7; F.B[n] += a;
+      /* la polvere nella luce */
+      a = Math.pow(noise(x * 70 + t * 0.2, y * 70 - t * 0.3), 12) * lit * 0.25;
+      F.AR[n] = a; F.AG[n] = a * 0.8; F.AB[n] = a * 0.5;
+    }
+    return F;
+  }
+
+  return { grade: grade, look: look, COLS: COLS, ROWS: ROWS, ASPECT: ASPECT, COLD: COLD, AMB: AMB, WARM: WARM, RED: RED, Frame: Frame, Renderer: Renderer, scenes: scenes, add: add, render: render, dump: dump, plate: plate,
+    h2: h2, noise: noise, fbm: fbm, sat: sat, ss: ss, mix: mix };
+})();
+
+/* ==================================================================
+   VIA LIBERA, STILE «FILM»: il golfo di Porto Scuro.
+   È la scena modello: le altre sono fatte allo stesso modo.
+   1. una mappa fissa (F.memo) dice che cosa c'è in ogni punto, dal più
+      vicino al più lontano;
+   2. un giro solo sulle celle dà a ogni cosa la sua luce: un colore di
+      fondo quasi nero, più le luci della scena che cadono con la
+      distanza, più i riflessi sul bagnato;
+   3. le luci nell'aria (aloni, fasci) vanno in F.AR/AG/AB, e la
+      pioggia le prende da lì.
+   Varianti: il lampo regolare del faro, i segnali (due lampi e uno…),
+   e la stessa veduta dalla finestra della camera 7.
+   ================================================================== */
 (function () {
-  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CAP = ["", "primo", "secondo", "terzo", "quarto"];
+  "use strict";
+  var A = Film.ASPECT, h2 = Film.h2, noise = Film.noise, fbm = Film.fbm, sat = Film.sat, ss = Film.ss, mix = Film.mix;
+  var YH = 0.5;                       /* l'orizzonte */
+  var LX = 0.705, LY = 0.168;         /* la lanterna del faro */
+  var BX = 0.215, BY = 0.31;          /* la lampadina del lampione */
+  var VPX = 0.47;                     /* il punto di fuga delle assi */
+  function ridge(x) { return YH - 0.012 - 0.15 * ss(0.36, 0.9, x) - 0.012 * noise(x * 14, 3) - 0.02 * ss(0.9, 1, x); }
+  function coast(x) { return YH - 0.012 - 0.022 * noise(x * 7, 9) * ss(0.36, 0.0, x); }
+  function pierTop(x) { return 0.775 - 0.05 * x; }
+  /* Ada di spalle: cappotto, nuca, cappello di feltro */
+  function ada(x, y) {
+    var s = 0.3, lx = (x - 0.385) * A / s, ly = (y - 0.985) / s, w;
+    if (ly > 0.1 || ly < -1) { return false; }
+    if (ly > -0.74) { w = mix(0.165, 0.215, (ly + 0.74) / 0.84); if (ly < -0.66) { w *= ss(-0.75, -0.66, ly) * 0.35 + 0.65; } return Math.abs(lx) < w; }
+    if (lx * lx + (ly + 0.8) * (ly + 0.8) * 0.8 < 0.0045) { return true; }
+    if (Math.abs(ly + 0.862) < 0.014 && Math.abs(lx) < 0.155) { return true; }
+    return ly < -0.862 && ly > -0.975 && Math.abs(lx) < 0.078 - 0.012 * ss(-0.9, -0.975, ly);
+  }
+  var SKY = 0, SEA = 1, LAND = 2, TOWER = 3, LANT = 4, DOME = 5, HOUSE = 6, WIN = 7, FAR = 8, PIER = 10, POLE = 11, BULB = 12, ADA = 13, BITT = 14, CASE = 15, WALL = 20, FRAME = 21;
+  /* che cosa c'è in un punto, lontano: cielo, mare, promontorio, faro, casa del guardiano, il paese in fondo */
+  function far(x, y) {
+    var tw;
+    if (y < YH) {
+      tw = 0.0105 + 0.013 * ss(LY, ridge(LX), y);
+      if (Math.abs(x - LX) < tw / A && y > LY + 0.018 && y < ridge(LX) + 0.004) { return TOWER; }
+      if (Math.abs(x - LX) < 0.017 / A && y > LY - 0.02 && y <= LY + 0.018) { return LANT; }
+      if (y > LY - 0.047 && y <= LY - 0.02 && Math.abs(x - LX) < (0.02 - (LY - 0.02 - y) * 0.7) / A) { return DOME; }
+      if (x > 0.79 && x < 0.86 && y > ridge(0.825) - 0.04 && y < ridge(x) + 0.004) { return x > 0.805 && x < 0.822 && y > ridge(0.825) - 0.027 && y < ridge(0.825) - 0.011 ? WIN : HOUSE; }
+      if (x > 0.78 && x < 0.87 && y > ridge(0.825) - 0.04 - (0.045 - Math.abs(x - 0.825)) * 0.55 && y <= ridge(0.825) - 0.04) { return HOUSE; }
+      if (x > 0.34 && y > ridge(x)) { return LAND; }
+      if (x <= 0.4 && y > coast(x)) { return FAR; }
+      return SKY;
+    }
+    if (x > 0.3 && y < YH + 0.018 + 0.03 * ss(0.4, 1, x) + 0.006 * noise(x * 30, 1)) { return LAND; }
+    return SEA;
+  }
+  /* dal molo: in primo piano il lampione, Ada, la valigia, la bitta, le assi */
+  function fromPier(x, y) {
+    var dxb = (x - BX) * A, dyb = y - BY, k;
+    if (dxb * dxb + dyb * dyb < 0.00013) { return BULB; }
+    if (ada(x, y)) { return ADA; }
+    if (x > 0.515 && x < 0.585 && y > 0.875 && y < 0.965) { return CASE; }
+    if (Math.abs(x - 0.163) < 0.0045 && y > 0.3 && y < pierTop(x) + 0.03) { return POLE; }
+    if (y > 0.292 && y < 0.303 && x > 0.163 && x < 0.225 && Math.abs(y - (0.3 - (x - 0.163) * 0.1)) < 0.0045) { return POLE; }
+    if (y > 0.292 && y < 0.305 && x > 0.196 && x < 0.236) { return POLE; }
+    k = (x - 0.635) * A;
+    if (y > 0.725 && y < 0.79 && Math.abs(k) < 0.017 + 0.004 * ss(0.74, 0.725, y)) { return BITT; }
+    if (y > pierTop(x) && x < 0.7 + (y - 0.74) * 0.62) { return PIER; }
+    return far(x, y);
+  }
+  /* dalla finestra della camera: il muro, il telaio con la croce, e fuori il golfo (un po' più stretto) */
+  var WX0 = 0.2, WX1 = 0.86, WY0 = 0.1, WY1 = 0.72;
+  function fromWindow(x, y) {
+    if (x < WX0 || x > WX1 || y < WY0 || y > WY1) { return (x > WX0 - 0.018 && x < WX1 + 0.018 && y > WY0 - 0.014 && y < WY1 + 0.03) ? FRAME : WALL; }
+    if (Math.abs(x - (WX0 + WX1) / 2) < 0.008 || Math.abs(y - (WY0 + WY1) / 2) < 0.006) { return FRAME; }
+    return far(x, y);
+  }
+  /* quando è acceso il faro: il lampo regolare (uno ogni cinque secondi), oppure un segnale di a lampi e b lampi */
+  function flash(t, code) {
+    var k, T, u, i;
+    if (!code) { k = t % 5; return k < 0.7 ? Math.sin(k / 0.7 * Math.PI) : 0; }
+    T = (code[0] + code[1]) * 0.9 + 0.9 + 2.6; u = t % T;
+    for (i = 0; i < code[0]; i++) { if (u >= i * 0.9 && u < i * 0.9 + 0.45) { return Math.sin((u - i * 0.9) / 0.45 * Math.PI); } }
+    u -= code[0] * 0.9 + 0.9;
+    for (i = 0; i < code[1]; i++) { if (u >= i * 0.9 && u < i * 0.9 + 0.45) { return Math.sin((u - i * 0.9) / 0.45 * Math.PI); } }
+    return 0;
+  }
+
+  function golfo(code, win) {
+    return function (F, t, st) {
+      st = st || {};
+      var K = F.memo(win ? "golfo.finestra" : "golfo.molo", win ? fromWindow : fromPier), fl = flash(t, st.code || code), R = F.R, G = F.G, B = F.B, X = F.X, Y = F.Y;
+      var n, x, y, k, r, g, b, v, dx, dy, d, z, xw, w, wave, spark, lampV, beamV, fog, cloud, wet, tw, a, e, glit;
+      for (n = 0; n < F.n; n++) {
+        x = X[n]; y = Y[n]; k = K[n]; r = g = b = 0;
+        /* la luce del lampione nell'aria: l'alone, e il cono sotto la lampadina */
+        lampV = 0;
+        if (!win) {
+          dx = (x - BX) * A; dy = y - BY; d = dx * dx + dy * dy; lampV = 0.00055 / (d + 0.0004);
+          if (dy > 0) { w = 0.014 + dy * 0.36; lampV += 0.2 * Math.exp(-(dx * dx) / (w * w)) / (1 + dy * 7); }
+        }
+        /* il lampo del faro nella foschia: un alone, e una lama orizzontale */
+        dx = (x - LX) * A; dy = y - LY; d = dx * dx + dy * dy;
+        fog = 0.55 + 0.9 * fbm(x * 5 - t * 0.05, y * 7 + t * 0.03);
+        beamV = (fl * (0.0045 / (d + 0.004) + 0.4 * Math.exp(-(dy * dy) / (0.0002 + dx * dx * 0.012)) / (1 + Math.abs(dx) * 3.5)) + 0.00012 / (d + 0.0003)) * fog;
+
+        if (k === SKY) {
+          cloud = ss(0.3, 0.75, fbm(x * 2.6 + t * 0.012, y * 5.5 - t * 0.004));
+          v = mix(0.008, 0.028, y / YH) + cloud * (0.02 + 0.034 * y / YH);
+          v += cloud * beamV * 0.35 + cloud * 0.02 * Math.exp(-(x - 0.1) * (x - 0.1) * 14) * ss(0.2, YH, y);     /* le nuvole basse prendono il lampo, e le luci del paese */
+          r = v * 0.62; g = v * 0.78; b = v * 1.08;
+          v = 0.04 * Math.exp(-(YH - y) * 22); r += v * 0.5; g += v * 0.6; b += v * 0.75;                          /* la foschia sull'orizzonte */
+        } else if (k === FAR) {
+          v = 0.006; r = v; g = v * 1.1; b = v * 1.4;
+          e = Math.floor(x * 70);
+          if (h2(e, 3) > 0.72 && Math.abs(y - (YH - 0.014 - 0.012 * h2(e, 5))) < 0.5 / F.rows + 0.002) { v = 0.5 + 0.5 * noise(t * 2 + e, e); r += 1.1 * v; g += 0.62 * v; b += 0.22 * v; }
+        } else if (k === LAND) {
+          v = 0.007 + 0.012 * noise(x * 60, y * 90) * ss(YH - 0.2, YH + 0.03, y);
+          a = ss(0.03, 0.0, y - ridge(x)); v += a * (0.035 + beamV * 0.5);          /* la cresta prende il lampo */
+          r = v * 0.8; g = v * 0.95; b = v * 1.15;
+          if (y > YH) { v = 0.02 * noise(x * 40 + t * 0.5, y * 60); r += v; g += v * 1.1; b += v * 1.3; }
+        } else if (k === TOWER) {
+          tw = Math.floor((y - LY) / 0.036) % 2;
+          a = 0.5 + 0.5 * ((x - LX) * A / 0.02);                                   /* un cilindro: più chiaro da una parte */
+          v = (tw ? 0.06 : 0.6) * (0.07 + 0.1 * (1 - a) + 0.2 * Math.exp(-(y - LY) * 14) + 0.3 * fl);
+          r = v * 0.95; g = v; b = v * 1.08;
+        } else if (k === LANT) {
+          v = 0.5 + 6 * fl; if (Math.abs(((x - LX) * A / 0.017 * 2) % 1) < 0.12) { v *= 0.4; }
+          r = v; g = v * 0.86; b = v * 0.58;
+        } else if (k === DOME) {
+          v = 0.03 + 0.1 * fl; r = v; g = v; b = v * 1.1;
+        } else if (k === HOUSE) {
+          v = 0.012 + 0.03 * fl; r = v; g = v; b = v * 1.15;
+        } else if (k === WIN) {
+          v = 1.3 * (0.85 + 0.15 * noise(t * 1.7, 4)); r = v; g = v * 0.6; b = v * 0.2;
+        } else if (k === SEA) {
+          z = 1 / (y - YH + 0.006); xw = (x - VPX) * z;
+          wave = fbm(xw * 2.2 + t * 0.12, z * 1.3 + t * 0.55);
+          spark = Math.pow(sat(noise(xw * 9 + t * 0.8, z * 5 - t * 1.6)), 4);
+          v = 0.01 + 0.07 * wave * wave * ss(YH, YH + 0.2, y) + 0.03 * spark * ss(YH, YH + 0.3, y) + 0.02 * Math.exp(-(y - YH) * 30);
+          r = v * 0.45; g = v * 0.72; b = v * 1.1;
+          /* il sentiero di luce sotto il faro: più largo e più rotto venendo avanti */
+          w = 0.01 + (y - YH) * 0.22; dx = x - LX + 0.02 * (wave - 0.5) * (1 + (y - YH) * 8);
+          glit = Math.exp(-(dx * dx) / (w * w)) * (0.25 + 2.2 * spark) * (0.1 + 1.6 * fl) * Math.exp(-(y - YH) * 2.2);
+          r += glit; g += glit * 0.84; b += glit * 0.55;
+          v = beamV * 0.22 * (0.4 + spark * 2); r += v; g += v * 0.9; b += v * 0.7;
+          /* le luci del paese che colano nell'acqua, e la finestra del guardiano */
+          e = Math.floor(x * 70); if (x < 0.36 && h2(e, 3) > 0.72) { v = 0.28 * Math.exp(-(y - YH) * 22) * (0.4 + spark * 3); r += v; g += v * 0.6; b += v * 0.22; }
+          dx = x - 0.813; if (y > YH + 0.03) { v = 0.2 * Math.exp(-(dx * dx) / 0.00012) * Math.exp(-(y - YH - 0.03) * 14) * (0.3 + spark * 3); r += v; g += v * 0.6; b += v * 0.2; }
+        } else if (k === PIER) {
+          z = 1 / (y - YH + 0.02); xw = (x - VPX) * z;
+          /* le assi: corrono verso il punto di fuga, con le fughe scure e le teste delle tavole */
+          a = xw * 3.1; e = a - Math.floor(a);
+          v = (0.55 + 0.45 * h2(Math.floor(a), 7)) * (0.5 + 0.5 * noise(xw * 40, z * 2.5));
+          if (e < 0.07 || e > 0.95) { v *= 0.25; }
+          if (((z * 0.42 + h2(Math.floor(a), 2)) % 1) < 0.03) { v *= 0.4; }
+          /* la luce del lampione sulle assi: cade con la distanza dal piede del palo */
+          dx = (x - 0.2) * A * (1 + (0.9 - y) * 1.6); dy = (y - 0.83) * 2.3; a = 1 / (1 + (dx * dx + dy * dy) * 75);
+          wet = 0.35 + 0.65 * noise(xw * 6, z * 1.1);
+          r = v * (0.01 + a * 0.7); g = v * (0.014 + a * 0.43); b = v * (0.022 + a * 0.17);
+          /* il bagnato riflette la lampadina: una striscia lunga sotto il lampione */
+          dx = x - BX + 0.01 * (noise(z * 3, t * 0.4) - 0.5); w = 0.012 + (y - pierTop(x)) * 0.05;
+          glit = Math.exp(-(dx * dx) / (w * w)) * wet * 1.5 * ss(pierTop(x), pierTop(x) + 0.03, y) * Math.exp(-(y - 0.8) * 2.4);
+          r += glit; g += glit * 0.66; b += glit * 0.28;
+          v = wet * 0.05 * fl * (0.5 + noise(xw * 20, z * 4)); r += v; g += v * 0.9; b += v * 0.7;     /* e il faro, più debole */
+          /* l'ombra di Ada, lunga, che scappa dal lampione */
+          dx = x - (0.385 + (y - 0.985) * -0.55); if (y > 0.93 && Math.abs(dx) < 0.06 && x > 0.385) { r *= 0.35; g *= 0.35; b *= 0.4; }
+        } else if (k === POLE) {
+          a = Math.exp(-((y - BY) * (y - BY)) / 0.004); v = 0.02 + 0.5 * a; r = v; g = v * 0.75; b = v * 0.5;
+        } else if (k === BULB) {
+          v = 7; r = v; g = v * 0.82; b = v * 0.5;
+        } else if (k === ADA || k === CASE || k === BITT) {
+          /* controluce: nera, col filo d'ambra dalla parte del lampione, e dall'altra il freddo del faro */
+          a = K[n - 1] !== k ? 1 : 0; if (k === BITT) { a = K[n - 1] !== k || K[n - F.cols] !== k ? 0.5 : 0; }
+          v = 0.006 + a * (k === ADA ? 0.5 + 0.5 * ss(1, 0.55, y) : 0.4);
+          r = v; g = v * 0.66; b = v * 0.34;
+          if (k === ADA && K[n + 1] !== k) { e = 0.03 + 0.08 * fl; r += e * 0.8; g += e * 0.9; b += e * 1.2; }
+        } else if (k === WALL) {
+          /* la camera, al buio: la carta da parati si indovina appena, e prende il lampo vicino alla finestra */
+          dx = Math.max(WX0 - x, x - WX1, 0); dy = Math.max(WY0 - y, y - WY1, 0);
+          v = 0.004 + 0.004 * noise(x * 50, y * 8) + (0.012 + 0.05 * fl) * Math.exp(-(dx + dy) * 9);
+          r = v * 0.8; g = v * 0.9; b = v * 1.2;
+          /* le tende, ai lati */
+          if ((x < WX0 - 0.018 && x > WX0 - 0.1) || (x > WX1 + 0.018 && x < WX1 + 0.1)) { v = (0.012 + 0.05 * fl) * (0.5 + 0.5 * Math.sin(x * 260 + Math.sin(t * 0.5 + y * 3) * 0.6)) * ss(0.86, 0.7, y) * (y > WY0 - 0.03 ? 1 : 0); r += v * 0.9; g += v; b += v * 1.2; }
+        } else if (k === FRAME) {
+          v = 0.014 + 0.05 * fl; r = v; g = v; b = v * 1.15;
+        }
+        R[n] = r; G[n] = g; B[n] = b;
+        /* le luci nell'aria: il lampione davanti a tutto (meno su Ada), il faro solo dietro il primo piano */
+        if (k < PIER) { F.AR[n] += beamV; F.AG[n] += beamV * 0.88; F.AB[n] += beamV * 0.64; }
+        if (lampV && k !== BULB) { a = k === ADA || k === CASE ? 0.25 : 1; F.AR[n] += lampV * a; F.AG[n] += lampV * 0.66 * a; F.AB[n] += lampV * 0.3 * a; }
+      }
+      if (!st.sereno) { if (win) { F.rain(t, { x0: WX0, x1: WX1, y0: WY0, y1: WY1 }); } else { F.rain(t); } }
+    };
+  }
+
+  Film.add({ faro: golfo(null, false), finestra: golfo(null, true), finestra21: golfo([2, 1], true),
+    tx13: golfo([1, 3], false), tx21: golfo([2, 1], false), tx22: golfo([2, 2], false), tx31: golfo([3, 1], false) });
+})();
+
+/* ==================================================================
+   ACQUA CHETA, STILE «FILM»: la fermata della corriera (notte e
+   giorno), Piazza della Pieve (notte e giorno), il coronamento la
+   notte dell'8 febbraio, la strada del lago (giorno, e la notte del
+   collaudo). Fatte come la scena modello (film-vialibera-golfo.js):
+   una mappa fissa dice che cosa c'è in ogni punto, un giro solo sulle
+   celle dà a ogni cosa la sua luce, le luci nell'aria vanno nei
+   buffer A, e la neve (F.snow) le prende da lì.
+   Stati: fermata { bus: 0..1 dove sta la corriera, noAda, sereno }
+   (con noAda la corriera arriva: la si vede di fronte, coi fari);
+   pieve { sereno }; fermataGiorno e pieveGiorno { disgelo }.
+   ================================================================== */
+(function () {
+  "use strict";
+  var A = Film.ASPECT, h2 = Film.h2, noise = Film.noise, fbm = Film.fbm, sat = Film.sat, ss = Film.ss, mix = Film.mix, COLS = Film.COLS;
+
+  /* ---------- cose in comune ---------- */
+  /* una spezzata: l'altezza in x (i punti in ordine di x) */
+  function lin(P, x) {
+    var i;
+    if (x <= P[0][0]) { return P[0][1]; }
+    for (i = 1; i < P.length; i++) { if (x <= P[i][0]) { return mix(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); } }
+    return P[P.length - 1][1];
+  }
+  /* quanto dista un punto da una spezzata (in unità d'altezza) */
+  function dpoly(P, x, y) {
+    var i, ax, ay, bx, by, k, dx, dy, d, best = 9;
+    for (i = 1; i < P.length; i++) {
+      ax = P[i - 1][0] * A; ay = P[i - 1][1]; bx = P[i][0] * A; by = P[i][1];
+      dx = bx - ax; dy = by - ay; k = sat(((x * A - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+      dx = x * A - ax - k * dx; dy = y - ay - k * dy; d = dx * dx + dy * dy; if (d < best) { best = d; }
+    }
+    return Math.sqrt(best);
+  }
+  /* Ada di spalle: cappotto, nuca, cappello di feltro. (cx, fy) i piedi, s l'altezza */
+  function ada(x, y, cx, fy, s) {
+    var lx = (x - cx) * A / s, ly = (y - fy) / s, w;
+    if (ly > 0.1 || ly < -1) { return false; }
+    if (ly > -0.74) { w = mix(0.165, 0.215, (ly + 0.74) / 0.84); if (ly < -0.66) { w *= ss(-0.75, -0.66, ly) * 0.35 + 0.65; } return Math.abs(lx) < w; }
+    if (lx * lx + (ly + 0.8) * (ly + 0.8) * 0.8 < 0.0045) { return true; }
+    if (Math.abs(ly + 0.862) < 0.014 && Math.abs(lx) < 0.155) { return true; }
+    return ly < -0.862 && ly > -0.975 && Math.abs(lx) < 0.078 - 0.012 * ss(-0.9, -0.975, ly);
+  }
+  /* un filo di fumo che sale da (ex, ey), piegato dal vento (lean), lungo len */
+  function fumo(x, y, t, ex, ey, lean, len) {
+    var u = ey - y, cx, w;
+    if (u <= 0 || u > len) { return 0; }
+    cx = ex + lean * u + 0.012 * Math.sin(u * 34 - t * 1.3) * (u / len + 0.2);
+    w = 0.004 + u * 0.12; cx = (x - cx) * A;
+    if (Math.abs(cx) > w * 2.5) { return 0; }
+    return Math.exp(-(cx * cx) / (w * w)) * (1 - u / len) * (0.35 + noise(x * 50, y * 40 + t * 1.1));
+  }
+  /* una stella, se nella cella ce n'è una: tremola piano */
+  function stella(n, t) {
+    var i = n % COLS, j = (n - i) / COLS, h = h2(i * 3 + 1, j * 7 + 2);
+    if (h < 0.982) { return 0; }
+    return (h - 0.982) / 0.018 * (0.55 + 0.45 * Math.sin(t * (1.5 + h * 3) + h * 90)) * 0.3;
+  }
+  /* il cielo di giorno, coperto: a banchi, più chiaro delle cose */
+  function cieloG(c, y, yh) { return 0.13 + 0.2 * ss(0.25, 0.75, c) + 0.08 * ss(0, yh, y); }
+  /* gli alberi di un versante: abeti in file irregolari. top(x): la cresta; crk(x): sotto questa riga sono inclinati di lean */
+  function alberi(x, y, top, crk, sx, th, lean) {
+    var sy = th * 0.62, gi = Math.floor(x / sx), gj = Math.floor(y / sy), a, b, i, j, bx, by, h, u, cx, w, k;
+    for (b = 0; b <= 2; b++) {
+      for (a = -1; a <= 1; a++) {
+        i = gi + a; j = gj + b;
+        if (h2(i, j * 7 + 3) < 0.3) { continue; }
+        bx = (i + 0.15 + 0.7 * h2(i, j)) * sx; by = (j + 0.2 + 0.6 * h2(j + 11, i + 5)) * sy;
+        if (by < top(bx) + th * 0.5) { continue; }
+        h = th * (0.55 + 0.6 * h2(i + 9, j));
+        u = (by - y) / h; if (u < 0 || u > 1) { continue; }
+        k = crk && by > crk(bx) + 0.004 ? lean : 0;
+        cx = bx + k * (by - y);
+        w = (0.34 * (1 - u) + 0.05) * h / A;
+        if (Math.abs(x - cx) < w) { return 1; }
+      }
+    }
+    return 0;
+  }
+
+  /* ==================================================================
+     LA FERMATA. Il capolinea in cima alla salita: la strada che viene
+     su dalla valle a tornanti, il lampione col suo cono, la palina, la
+     valigia, Ada di spalle; in fondo, tra i due fianchi della valle,
+     il muro chiaro della diga.
+     ================================================================== */
+  var FY = 0.6;                                   /* dove la neve del piazzale incontra il fondo */
+  var FLX = [[0, 0.31], [0.07, 0.21], [0.13, 0.255], [0.22, 0.13], [0.3, 0.265], [0.37, 0.37], [0.42, 0.455], [0.47, 0.6]];
+  var FRX = [[0.53, 0.6], [0.575, 0.455], [0.625, 0.37], [0.69, 0.235], [0.76, 0.15], [0.83, 0.255], [0.9, 0.115], [1, 0.2]];
+  var FFAR = [[0.3, 0.4], [0.37, 0.33], [0.43, 0.37], [0.5, 0.3], [0.56, 0.345], [0.63, 0.31], [0.72, 0.37]];
+  var BX = 0.215, BY = 0.243;                     /* la lampadina del lampione, ferma */
+  var ACX = 0.64, ACY = 1.07, ACS = 0.38;         /* Ada */
+  var CAX = 0.578;                                /* il casello in cima alla diga */
+  function fnear(x) { return (x < 0.5 ? lin(FLX, x) : lin(FRX, x)) + 0.008 * (noise(x * 34, 1) - 0.5); }
+  function fdamTop(x) { return 0.432 + 0.008 * (1 - sat(Math.pow((x - 0.5) / 0.09, 2))); }
+  /* la strada: centro e mezza larghezza a una certa altezza (sale a tornanti verso la valle) */
+  function fu(y) { return sat((y - FY) / (1 - FY)); }
+  function froadC(y) { var u = fu(y); return 0.5 + 0.035 * Math.sin(2.1 / (u + 0.1)) * (0.25 + u) * (1 - u * 0.7) + 0.02 * u; }
+  function froadW(y) { return 0.008 + fu(y) * 0.33; }
+  var F_SKY = 0, F_FAR = 1, F_MT = 2, F_DAM = 3, F_CREST = 4, F_CAS = 5, F_GND = 6, F_POLE = 10, F_ARM = 11, F_PAL = 12, F_SIGN = 13, F_TT = 14, F_CASE = 15, F_ADA = 16;
+  function fmap(x, y) {
+    if (ada(x, y, ACX, ACY, ACS)) { return F_ADA; }
+    if (x > 0.8 && x < 0.878 && y > 0.905 && y < 0.99) { return F_CASE; }
+    if (x > 0.822 && x < 0.856 && y > 0.893 && y <= 0.905 && (x < 0.828 || x > 0.85 || y < 0.899)) { return F_CASE; }
+    if (x > 0.715 && x < 0.865 && y > 0.29 && y < 0.36) { return F_SIGN; }
+    if (x > 0.745 && x < 0.835 && y > 0.42 && y < 0.525) { return F_TT; }
+    if (Math.abs(x - 0.79) < 0.0045 && y > 0.29 && y < 0.83) { return F_PAL; }
+    if (Math.abs(x - 0.155) < 0.0055 && y > 0.215 && y < 0.84) { return F_POLE; }
+    if (x > 0.15 && x < 0.218 && Math.abs(y - (0.222 - 0.0004 / (x - 0.145) * 0 - 0.012 * ss(0.155, 0.2, x) + 0.012 * ss(0.19, 0.218, x))) < 0.0045) { return F_ARM; }
+    if (y >= FY) { return F_GND; }
+    if (y > fnear(x)) { return F_MT; }
+    if (y > fdamTop(x)) { return F_DAM; }
+    if (y > fdamTop(x) - 0.007 && x > 0.4 && x < 0.6) { return Math.abs(x - CAX) < 0.008 && y > fdamTop(x) - 0.007 ? F_CAS : F_CREST; }
+    if (Math.abs(x - CAX) < 0.008 && y > fdamTop(x) - 0.02) { return F_CAS; }
+    if (y > lin(FFAR, x) + 0.01 * noise(x * 40, 4)) { return F_FAR; }
+    return F_SKY;
+  }
+  /* quanta neve e quale (chiaro): i versanti hanno bosco e canaloni, il piazzale ha le carreggiate e le orme */
+  function falb(x, y) {
+    var v, u, e, c, w, d, i, px, py;
+    if (y < FY) {
+      v = fbm(x * 9, y * 16);
+      v = 0.25 + 0.75 * ss(0.42, 0.62, v + 0.25 * (noise(x * 70, y * 5) - 0.5));       /* il bosco e la neve, a chiazze lunghe giù per i canaloni */
+      return v;
+    }
+    u = fu(y); c = froadC(y); w = froadW(y); e = (x - c) / w;
+    v = 0.86 + 0.14 * noise(x * 30, y * 50);
+    if (Math.abs(e) < 1) {
+      v *= 0.78;                                                                         /* la neve battuta della strada */
+      d = Math.min(Math.abs(e - 0.42), Math.abs(e + 0.42));
+      if (d < 0.11) { v *= 0.45 + 0.35 * (d / 0.11); }                                    /* le carreggiate */
+      else if (d < 0.17) { v *= 1.08; }
+    } else if (Math.abs(e) < 1.25) { v *= 1.06 + 0.1 * noise(x * 90, y * 20); }          /* il cumulo dello spazzaneve */
+    /* le orme di Ada, dalla corriera a dove sta */
+    for (i = 0; i < 7; i++) {
+      px = 0.57 + i * 0.012 + (i % 2) * 0.012; py = 0.83 + i * 0.03;
+      d = Math.pow((x - px) * A / 0.009, 2) + Math.pow((y - py) / 0.007, 2);
+      if (d < 1) { v *= 0.5 + 0.4 * d; }
+    }
+    return v;
+  }
+  function fermata(day) {
+    return function (F, t, st) {
+      st = st || {};
+      var K = F.memo("fermata.k", fmap), AL = F.memo("fermata.alb", falb), R = F.R, G = F.G, B = F.B, X = F.X, Y = F.Y, C = F.cols, AR = F.AR, AG = F.AG, AB = F.AB;
+      var n, x, y, k, r, g, b, v, a, e, dx, dy, d, w, fog, alb, lit, sh, i, cl, q, u;
+      var sereno = !!st.sereno, snowy = !day && !sereno, noA = day || !!st.noAda;
+      /* la lampadina dondola appena nel vento, e la luce con lei */
+      var sw = day ? 0 : 0.0035 * Math.sin(t * 0.9) + 0.0015 * Math.sin(t * 2.3), bx = BX + sw, by = BY, lampP = day ? 0 : 0.92 + 0.08 * noise(t * 2.2, 5);
+      var cas = 0.8 + 0.2 * noise(t * 1.6, 2);
+      /* la corriera: p = 0 vicina, 1 in fondo ai tornanti. Con noAda arriva (di fronte, coi fari), altrimenti riparte (di schiena, i fanalini) */
+      var p = day ? -1 : (st.bus === undefined ? (t % 50) / 17 : st.bus), on = p >= 0 && p < 1.02, front = !!st.noAda;
+      var s = 1 - 0.84 * p, yb = 0.9 - 0.27 * p, bc = froadC(yb), bw = 0.088 * s, bh = 0.155 * s, vis = 1 - 0.55 * ss(0.7, 1.02, p);
+      var l1x = bc - bw * 0.8, l2x = bc + bw * 0.8, ly = yb - bh * (front ? 0.22 : 0.21), lsz = 0.00012 * s * s + 0.000004;
+      var amb = day ? 1 : 0.032, aR = day ? 0.92 : 0.55, aG = day ? 0.97 : 0.72, aB = day ? 1.05 : 1.08;
+      for (n = 0; n < F.n; n++) {
+        x = X[n]; y = Y[n]; k = K[n]; alb = AL[n]; r = g = b = 0;
+        if (noA && (k === F_ADA || k === F_CASE)) { k = F_GND; }
+        /* la foschia della neve che cade: veli che passano (o, di giorno, la foschia della valle) */
+        fog = fbm(x * 3.2 - t * 0.06, y * 4.5 - t * 0.11);
+        dx = (x - bx) * A; dy = y - by; d = dx * dx + dy * dy;
+        if (k === F_SKY) {
+          if (day) { v = cieloG(fog, y, FY) * 0.8; r = v * 0.92; g = v * 0.97; b = v * 1.04; }
+          else {
+            v = sereno ? mix(0.004, 0.016, y / FY) : mix(0.014, 0.034, y / FY) + ss(0.35, 0.75, fog) * 0.02;
+            r = v * 0.6; g = v * 0.76; b = v * 1.12;
+            if (sereno) { v = stella(n, t); r += v * 0.85; g += v * 0.9; b += v; }
+          }
+        } else if (k === F_FAR) {
+          /* le montagne di là dalla diga: quasi cielo */
+          v = day ? 0.22 + 0.06 * alb * noise(x * 30, y * 30) : 0.014 + 0.008 * noise(x * 40, y * 30) + (sereno ? 0.006 : 0);
+          r = v * 0.9; g = v * 0.97; b = v * 1.08;
+        } else if (k === F_MT) {
+          /* i fianchi della valle: neve e bosco. Di notte appena, di giorno grigi nella foschia che li schiarisce verso il fondo */
+          a = ss(0.02, 0.0, y - fnear(x));                                                   /* la cresta, un filo più chiara */
+          if (day) {
+            v = (0.025 + 0.3 * alb * alb) * (0.8 + 0.3 * noise(x * 50, y * 70)) + 0.06 * a;
+            v = mix(v, 0.22, 0.12 + 0.3 * ss(0.15, 0.6, y) * (1 - Math.abs(x - 0.5) * 1.4));
+            r = v * 0.93; g = v * 0.97; b = v * 1.03;
+          } else {
+            v = (0.003 + 0.05 * alb * alb) * (0.8 + 0.3 * noise(x * 50, y * 70)) + 0.02 * a;
+            if (!sereno) { v = mix(v, 0.026, 0.3 * ss(0.2, 0.6, y)); }
+            r = v * 0.62; g = v * 0.78; b = v * 1.12;
+          }
+        } else if (k === F_DAM) {
+          /* il muro della diga: un arco di calcestruzzo, più chiaro del cielo, coi giunti e le colature */
+          a = (x - 0.5) / 0.09; e = Math.floor((x - 0.4) * 160);
+          v = (0.75 + 0.2 * noise(x * 120, y * 14)) * (1 - 0.25 * a * a) * (Math.abs(((x - 0.4) * 160) - e - 0.5) > 0.44 ? 0.75 : 1);
+          v *= 1 - 0.3 * ss(fdamTop(x) + 0.006, FY, y);
+          if (day) { v = 0.42 * v + 0.12; r = v * 0.97; g = v; b = v * 1.03; }
+          else { v *= sereno ? 0.13 : 0.11; r = v * 0.66; g = v * 0.8; b = v * 1.08; v = 0.15 * cas / (1 + Math.pow((x - CAX) * A * 60, 2) + Math.pow((y - fdamTop(x)) * 60, 2)); r += v; g += v * 0.6; b += v * 0.25; }
+        } else if (k === F_CREST) {
+          v = day ? 0.62 : 0.14; r = v * 0.9; g = v * 0.97; b = v * 1.06;
+        } else if (k === F_CAS) {
+          /* il casello: una finestrina accesa (la stufa del guardiano) */
+          if (Math.abs(x - CAX) < 0.003 && y > fdamTop(x) - 0.015 && y < fdamTop(x) - 0.006) { v = (day ? 0.5 : 1.4) * cas; r = v; g = v * 0.6; b = v * 0.22; }
+          else { v = day ? 0.1 : 0.012; r = v; g = v; b = v * 1.1; }
+        } else if (k === F_GND) {
+          /* la neve del piazzale */
+          lit = 0;
+          if (!day) {
+            dx = (x - bx) * A * (1 + (1 - y) * 1.1); dy = (y - 0.86) * 2.5; lit = lampP * 0.8 / (1 + (dx * dx + dy * dy) * 85);
+            dx = x - 0.21; if (x > 0.17 && Math.abs(y - 0.845 - dx * 0.05) < 0.006 && x < 0.3) { lit *= 0.5; }      /* la neve sotto il palo */
+          }
+          sh = 1;
+          /* le ombre: sotto la valigia, dietro la palina, ai piedi del lampione */
+          dx = (x - 0.84) * A; dy = (y - 0.993) * 3; sh *= 1 - 0.6 * Math.exp(-(dx * dx + dy * dy) / 0.0016);
+          dx = (x - 0.155) * A; dy = (y - 0.842) * 3; sh *= 1 - 0.5 * Math.exp(-(dx * dx + dy * dy) / 0.0006);
+          if (!day) {
+            dx = x - 0.79; if (dx > 0 && dx < 0.21 && Math.abs(y - 0.832 - dx * 0.08) < 0.004 + dx * 0.012) { lit *= 0.35 + 0.65 * ss(0.05, 0.21, dx); }
+            dx = x - 0.875; if (dx > -0.01 && dx < 0.14 && y > 0.94 && y < 0.995 + dx * 0.1 && !noA) { lit *= 0.4 + 0.6 * ss(0, 0.14, dx); }
+          } else {
+            dx = x - 0.79; if (dx > 0 && dx < 0.19 && Math.abs(y - 0.832 - dx * 0.06) < 0.003 + dx * 0.01) { sh *= 0.62 + 0.38 * ss(0, 0.19, dx); }
+            dx = x - 0.158; if (dx > 0 && dx < 0.24 && Math.abs(y - 0.842 - dx * 0.05) < 0.004 + dx * 0.012) { sh *= 0.6 + 0.4 * ss(0, 0.24, dx); }
+          }
+          a = 0.82 + 0.18 * ss(FY, FY + 0.06, y);
+          if (day) {
+            v = alb * (0.24 + 0.06 * fu(y)) * sh * a;
+            u = (x - froadC(y)) / froadW(y);
+            if (Math.abs(u) < 1) { v = v * 0.5 + 0.015; r = v * 1.0; g = v * 0.95; b = v * 0.9; }        /* la neve sporca della strada */
+            else { r = v * 0.88 + 0.01 * (1 - sh); g = v * 0.95 + 0.012 * (1 - sh); b = v * 1.05 + 0.03 * (1 - sh); }   /* le ombre si fanno azzurre */
+            v = mix(0, 0.12, ss(FY + 0.08, FY, y)); r = mix(r, 0.2, v); g = mix(g, 0.21, v); b = mix(b, 0.22, v);
+          } else {
+            r = alb * (amb * sh * aR * a + lit); g = alb * (amb * sh * aG * a + lit * 0.62); b = alb * (amb * sh * aB * a + lit * 0.26);
+            /* i cristalli che brillano nella luce */
+            if (lit > 0.05) { e = h2(n, 5); if (e > 0.93) { v = lit * (e - 0.93) * 30 * Math.max(0, Math.sin(t * 3 + e * 60)); r += v; g += v * 0.8; b += v * 0.55; } }
+          }
+          /* la corriera sulla neve: i fanalini (o i fari) e il rosso che ci cola */
+          if (on) {
+            dy = y - yb;
+            if (!front && dy > -0.01) { for (i = 0; i < 2; i++) { dx = (x - (i ? l2x : l1x)) / (0.02 + dy * 0.6 + 0.02 * s); v = 0.14 * vis * s * Math.exp(-dx * dx) * Math.exp(-dy * 22 / (s + 0.2)) * (0.6 + 0.4 * alb); r += v; g += v * 0.18; b += v * 0.1; } }
+            if (front && dy > -0.01) { dx = (x - bc) / (bw * 1.2 + dy * 0.7); v = 0.6 * vis * s * Math.exp(-dx * dx) * Math.exp(-dy * 7 / (s + 0.2)) * alb; r += v; g += v * 0.9; b += v * 0.72; }
+            if (!front && dy < -bh * 0.5 && dy > -bh * 3) { dx = (x - bc) / (bw * (1.1 - dy * 3)); v = 0.18 * vis * s * Math.exp(-dx * dx) * ss(-bh * 3, -bh * 0.9, dy) * alb; r += v; g += v * 0.88; b += v * 0.7; }
+          }
+        } else if (k === F_POLE || k === F_ARM) {
+          /* il lampione: ghisa nera, con la luce che ci scivola sopra vicino alla lampadina e un filo di neve dalla parte del vento */
+          v = 0.008 + (day ? 0.035 : 0) + (day ? (K[n - 1] !== k ? 0.03 : 0) : 0.45 * lampP * Math.exp(-d * 120) + (K[n - 1] !== k ? 0.04 * lampP / (1 + d * 30) : 0));
+          if (K[n + 1] !== k && k === F_POLE) { v += day ? 0.12 : 0.012; }
+          r = v; g = v * (day ? 0.97 : 0.7); b = v * (day ? 1.02 : 0.45);
+        } else if (k === F_PAL) {
+          v = day ? 0.03 + (K[n + 1] !== k ? 0.1 : 0) : 0.006 + (K[n - 1] !== k ? 0.03 : 0);
+          r = v; g = v * (day ? 0.98 : 0.8); b = v * (day ? 1.02 : 0.7);
+        } else if (k === F_SIGN || k === F_TT) {
+          /* la tabella FERMATA e l'orario: smalto chiaro con le righe scure (le lettere non si leggerebbero) */
+          if (k === F_SIGN) {
+            a = (x - 0.715) / 0.15; e = (y - 0.29) / 0.07;
+            v = (a < 0.04 || a > 0.96 || e < 0.1 || e > 0.88) ? 0.25 : 0.62;
+            if (e > 0.33 && e < 0.66 && a > 0.14 && a < 0.86 && h2(Math.floor(a * 26), 3) > 0.25 && (a * 26) % 1 < 0.72) { v = 0.08; }
+            if (e < 0.1) { v = day ? 0.95 : 0.5; }                                          /* la neve in cima */
+          } else {
+            a = (x - 0.745) / 0.09; e = (y - 0.42) / 0.105;
+            v = (a < 0.05 || a > 0.95 || e < 0.06 || e > 0.94) ? 0.15 : 0.45;
+            if (e > 0.2 && e < 0.85 && (e * 7) % 1 < 0.38 && a > 0.12 && a < 0.88 && h2(Math.floor(a * 12), Math.floor(e * 7)) > 0.3) { v = 0.09; }
+          }
+          v *= day ? 0.62 : 0.035 + 0.03 * ss(0.95, 0.6, x);
+          r = v * (day ? 0.96 : 0.75); g = v * (day ? 0.98 : 0.85); b = v * (day ? 1.02 : 1.05);
+        } else if (k === F_CASE) {
+          /* la valigia, contro la neve: nera, il bordo d'ambra e un velo di neve sopra */
+          if (noA) { k = F_GND; v = alb * amb; r = v * aR; g = v * aG; b = v * aB; }
+          else { v = 0.006 + (K[n - C] !== k ? 0.05 : 0) + (K[n - 1] !== k ? 0.03 : 0); r = v * 0.95; g = v * 0.78; b = v * 0.7; if (K[n - C] !== k) { b += 0.03; g += 0.012; } }
+        } else if (k === F_ADA) {
+          if (noA) { v = alb * amb; r = v * aR; g = v * aG; b = v * aB; }
+          else {
+            /* controluce: nera, il filo d'ambra dalla parte del lampione, e la neve che le si posa sul cappello e sulle spalle */
+            a = K[n - 1] !== k ? 1 : (K[n - 2] !== k ? 0.35 : 0);
+            v = 0.005 + a * 0.38 * lampP * (0.4 + 0.6 * ss(1, 0.72, y));
+            r = v; g = v * 0.64; b = v * 0.32;
+            if (K[n - C] !== k) { v = 0.035 + 0.06 * lampP; r += v * 0.85; g += v * 0.9; b += v * 1.05; }
+            if (K[n + 1] !== k) { r += 0.008; g += 0.012; b += 0.02; }
+          }
+        }
+        /* la corriera, sopra il fondo: una scatola nera coi vetri accesi, i fanalini rossi (o i fari), la neve sul tetto */
+        if (on && Math.abs(x - bc) < bw * 1.05 && y < yb + 0.004 && y > yb - bh * 1.05 && !(k === F_ADA && !noA) && !(k === F_CASE && !noA) && k !== F_POLE && k !== F_PAL && k !== F_SIGN && k !== F_TT) {
+          u = (x - bc) / bw; q = (yb - y) / bh;
+          if (Math.abs(u) < 1 && q > 0 && q < 1 - 0.1 * Math.pow(Math.abs(u), 6)) {
+            cl = 1;
+            if (q < 0.11 && Math.abs(Math.abs(u) - 0.66) < 0.2) { v = 0.003; r = g = b = v; cl = 0; }                       /* le ruote */
+            else if (q < 0.11) { v = 0.006; r = g = b = v; cl = 0; }
+            if (cl) {
+              v = 0.01 + 0.1 * lampP * ss(-0.6, -1, u) * (front ? 0.5 : 1);                        /* la carrozzeria, col lampione sul fianco */
+              r = v * 0.9; g = v * 0.75; b = v * 0.6;
+              if (q > 0.95) { v = 0.04 + 0.05 * lampP; r = v * 0.85; g = v * 0.92; b = v * 1.05; }  /* la neve sul tetto */
+              if (front) {
+                if (q > 0.5 && q < 0.88 && Math.abs(u) < 0.88 && Math.abs(u) > 0.04) { v = 0.12 + 0.05 * noise(t * 2, 3); r = v; g = v * 0.75; b = v * 0.45; if (q > 0.8) { r *= 0.4; g *= 0.4; b *= 0.4; } }   /* il parabrezza, e l'autista dietro */
+                if (Math.abs(Math.abs(u) - 0.72) < 0.14 && q > 0.15 && q < 0.3) { v = 7 * vis; r = v; g = v * 0.92; b = v * 0.75; }       /* i fari */
+                if (Math.abs(u) < 0.5 && q > 0.36 && q < 0.44) { v = 0.5 * vis; r = v; g = v * 0.8; b = v * 0.5; }                       /* la tabella della linea */
+              } else {
+                if (q > 0.55 && q < 0.86 && Math.abs(u) < 0.85 && Math.abs(u) > 0.06) { v = 0.22 * (0.9 + 0.1 * noise(t * 1.7, 9)); r = v; g = v * 0.68; b = v * 0.34; if (Math.abs(u) > 0.3 && Math.abs(u) < 0.36) { r *= 0.2; g *= 0.2; b *= 0.2; } }   /* il lunotto, coi passeggeri */
+                if (Math.abs(Math.abs(u) - 0.8) < 0.1 && q > 0.16 && q < 0.26) { v = 2.4 * vis; r = v; g = v * 0.16; b = v * 0.08; }       /* i fanalini */
+                if (Math.abs(u) < 0.17 && q > 0.12 && q < 0.2) { v = 0.25; r = v; g = v * 0.9; b = v * 0.7; }                           /* la targa, col suo lumino */
+              }
+            }
+            r *= vis; g *= vis; b *= vis;
+            if (vis < 1) { v = (1 - vis) * 0.02; r += v * 0.6; g += v * 0.76; b += v; }
+          }
+        }
+        R[n] = r; G[n] = g; B[n] = b;
+        /* nell'aria: il lampione (alone e cono), i veli di neve, la corriera */
+        if (!day) {
+          v = lampP * (0.0006 / (d + 0.0005));
+          if (dy > 0) { w = 0.016 + dy * 0.42; v += lampP * 0.24 * Math.exp(-(dx * dx) / (w * w)) / (1 + dy * 5.5); }
+          a = (k === F_ADA || k === F_CASE) && !noA ? 0.3 : 1;
+          AR[n] += v * a; AG[n] += v * 0.64 * a; AB[n] += v * 0.3 * a;
+          if (snowy) { v = (0.004 + 0.012 * ss(0.4, 0.8, fog)) * (0.3 + 0.7 * ss(0.95, FY, y)); AR[n] += v * 0.6; AG[n] += v * 0.76; AB[n] += v; }
+          v = 0.08 * cas / (1 + Math.pow((x - CAX) * A * 90, 2) + Math.pow((y - 0.428) * 90, 2)); AR[n] += v; AG[n] += v * 0.6; AB[n] += v * 0.25;
+          if (on) {
+            if (front) {
+              for (i = 0; i < 2; i++) { dx = (x - (i ? l2x : l1x)) * A; dy = y - ly; e = dx * dx + dy * dy; v = 0.9 * vis * lsz / (e + lsz); AR[n] += v; AG[n] += v * 0.92; AB[n] += v * 0.75; }
+              dx = (x - bc) * A; dy = y - ly; if (dy > -0.02) { w = bw * 0.9 + Math.max(0, dy) * 0.5; v = 0.3 * vis * s * Math.exp(-(dx * dx) / (w * w)) / (1 + Math.max(0, dy) * 14 / s); AR[n] += v; AG[n] += v * 0.9; AB[n] += v * 0.75; }
+            } else {
+              for (i = 0; i < 2; i++) { dx = (x - (i ? l2x : l1x)) * A; dy = y - ly; e = dx * dx + dy * dy; v = 0.55 * vis * lsz / (e + lsz * 0.7); AR[n] += v; AG[n] += v * 0.16; AB[n] += v * 0.1; }
+              /* i fari, davanti a lei: frugano la neve oltre il tetto */
+              dx = (x - bc) * A; dy = yb - bh - y; if (dy > -0.01) { w = bw * 0.6 + Math.max(0, dy) * 0.7; v = 0.07 * vis * s * Math.exp(-(dx * dx) / (w * w)) / (1 + Math.max(0, dy) * 10 / s); AR[n] += v; AG[n] += v * 0.9; AB[n] += v * 0.74; }
+              /* il fumo dello scarico, rosso dei fanalini */
+              v = fumo(x, y, t, bc - bw * 0.45, yb - 0.01 * s, -0.25, 0.14 * s + 0.02); if (v) { v *= 0.05 * vis * s; AR[n] += v; AG[n] += v * 0.35; AB[n] += v * 0.3; }
+            }
+          }
+        } else {
+          /* di giorno: la foschia della valle, il fumo del casello, la neve alzata dal vento sulle creste */
+          v = 0.035 * ss(0.3, 0.6, y) * ss(0.75, FY, y) * (0.6 + 0.6 * fog); AR[n] += v * 0.9; AG[n] += v * 0.95; AB[n] += v;
+          v = fumo(x, y, t, CAX + 0.002, 0.418, 0.25, 0.09); if (v) { v *= 0.07; AR[n] += v; AG[n] += v; AB[n] += v * 1.04; }
+          if (y < 0.3) { v = Math.pow(sat(noise(x * 22 - t * 0.9, y * 30) * 1.25 - 0.25), 3) * 0.12 * (Math.exp(-Math.pow((x - 0.22 - (y - 0.13) * -1.5) * 10, 2)) + Math.exp(-Math.pow((x - 0.9 - (y - 0.115) * -1.2) * 10, 2))) * ss(0.3, 0.1, y); AR[n] += v; AG[n] += v; AB[n] += v * 1.04; }
+        }
+      }
+      /* di notte, la lampadina e il piattello sopra tutto */
+      if (!day) {
+        for (n = 0; n < F.n; n++) {
+          x = X[n]; y = Y[n]; if (Math.abs(x - bx) > 0.03 || Math.abs(y - by) > 0.025) { continue; }
+          dx = (x - bx) * A; dy = y - by;
+          if (dy < -0.003 && dy > -0.012 && Math.abs(dx) < 0.018 - (dy + 0.012) * 0.6) { v = 0.02 + 0.06 * lampP; R[n] = v; G[n] = v * 0.7; B[n] = v * 0.45; }
+          else if (dx * dx + dy * dy < 0.00004) { v = 8 * lampP; R[n] = v; G[n] = v * 0.8; B[n] = v * 0.5; }
+        }
+      } else {
+        /* il lampione spento: il globo, freddo */
+        for (n = 0; n < F.n; n++) {
+          x = X[n]; y = Y[n]; if (Math.abs(x - bx) > 0.03 || Math.abs(y - by) > 0.025) { continue; }
+          dx = (x - bx) * A; dy = y - by;
+          if (dy < -0.003 && dy > -0.012 && Math.abs(dx) < 0.018 - (dy + 0.012) * 0.6) { v = dy < -0.009 ? 0.6 : 0.05; R[n] = v; G[n] = v; B[n] = v * 1.04; }
+          else if (dx * dx + dy * dy < 0.00004) { R[n] = 0.16; G[n] = 0.17; B[n] = 0.18; }
+        }
+        /* due corvi che girano sopra la valle, e la neve che gocciola dalla tabella */
+        for (i = 0; i < 2; i++) {
+          a = 0.32 + i * 0.12 + Math.sin(t * 0.21 + i * 2) * 0.1; e = 0.17 + i * 0.05 + Math.cos(t * 0.3 + i) * 0.04; q = Math.sin(t * 6 + i * 2);
+          for (n = 0; n < F.n; n++) { x = X[n]; y = Y[n]; dx = Math.abs(x - a) * A; if (dx > 0.014 || Math.abs(y - e) > 0.015) { continue; } if (Math.abs(y - e + dx * q * 0.7 - 0.004 * q) < 0.0055) { R[n] = G[n] = B[n] = 0.012; } }
+        }
+        for (i = 0; i < (st.disgelo ? 5 : 2); i++) {
+          a = (t * (1.3 + 0.3 * i) + i * 2.1) % 5;
+          if (a < 2.6) { x = 0.725 + i * 0.03; y = 0.365 + a * a * 0.028; if (y < 0.82) { n = Math.floor(y * F.rows) * C + Math.floor(x * C); R[n] += 0.3; G[n] += 0.31; B[n] += 0.33; } }
+        }
+      }
+      if (snowy) { F.snow(t, { k: 1, amb: 0.03, wind: 0.35 }); }
+      else if (!day) { F.snow(t, { k: 0.06, amb: 0.01 }); }
+    };
+  }
+
+  /* ==================================================================
+     PIAZZA DELLA PIEVE. A sinistra la chiesa e il campanile, a destra
+     l'albergo «Alla Posta», in mezzo la fontana gelata col ghiacciolo;
+     dietro i tetti la Marcia, scura (di giorno con la crepa a M).
+     ================================================================== */
+  var PG = 0.786;                                 /* dove comincia la neve della piazza */
+  var PMAR = [[0, 0.29], [0.12, 0.17], [0.26, 0.11], [0.43, 0.18], [0.6, 0.095], [0.76, 0.16], [0.88, 0.11], [1, 0.2]];
+  var PCRK = [[0.35, 0.265], [0.405, 0.2], [0.45, 0.245], [0.505, 0.178], [0.56, 0.24]];
+  var PW = [[0.643, 0.703, 0.41, 0.5], [0.762, 0.822, 0.41, 0.5], [0.881, 0.941, 0.41, 0.5], [0.643, 0.703, 0.643, 0.732], [0.881, 0.941, 0.643, 0.732]];
+  var P_SKY = 0, P_MAR = 1, P_BACK = 2, P_BROOF = 3, P_CH = 4, P_CHROOF = 5, P_ROSE = 6, P_CDOOR = 7, P_CWIN = 8, P_CROSS = 9, P_CAMP = 10, P_SPIRE = 11, P_BELF = 12, P_CLOCK = 13,
+    P_ALB = 14, P_AROOF = 15, P_CHIM = 16, P_SIGN = 17, P_ADOOR = 18, P_GND = 19, P_RIM = 20, P_ICE = 21, P_BASIN = 22, P_COL = 23, P_ICICLE = 24, P_BWIN = 25, P_W = 30;
+  function pbackTop(x) { var e = Math.floor(x * 38); return 0.46 + 0.04 * h2(e, 3) - 0.025 * ss(0.3, 0.7, h2(e, 9)); }
+  function pmar(x) { return lin(PMAR, x) + 0.01 * (noise(x * 30, 2) - 0.5); }
+  function pmap(x, y) {
+    var i, w, dx, dy, rr;
+    /* la fontana */
+    dx = (x - 0.476) / 0.107; dy = (y - 0.9) / 0.036; rr = dx * dx + dy * dy;
+    if (x > 0.502 && x < 0.512 && y > 0.802 && y < 0.88 - 0.06 * Math.abs(x - 0.507) / 0.005 && Math.abs(x - 0.507) < 0.005 * (1 - (y - 0.802) / 0.08)) { return P_ICICLE; }
+    if (x > 0.488 && x < 0.508 && Math.abs(y - 0.802) < 0.004) { return P_COL; }
+    if (x > 0.464 && x < 0.488 && y > 0.766 && y < 0.9 - 0.01) { return P_COL; }
+    if (x > 0.452 && x < 0.5 && y > 0.752 && y <= 0.766) { return P_COL; }
+    if (rr < 0.72) { return P_ICE; }
+    if (rr < 1) { return P_RIM; }
+    if (Math.abs(dx) < 1 && y > 0.9 && y < 0.9 + 0.036 * Math.sqrt(1 - dx * dx) + 0.034) { return P_BASIN; }
+    if (y >= PG) { return P_GND; }
+    /* l'albergo */
+    if (x >= 0.595) {
+      if (x > 0.905 && x < 0.94 && y > 0.255 && y < 0.34) { return P_CHIM; }
+      if (x > 0.68 && x < 0.708 && y > 0.27 && y < 0.34) { return P_CHIM; }
+      if (y < 0.332) { return pmar(x) < y ? P_MAR : P_SKY; }
+      if (y < 0.36) { return P_AROOF; }
+      for (i = 0; i < 5; i++) { w = PW[i]; if (x > w[0] && x < w[1] && y > w[2] && y < w[3]) { return P_W + i; } }
+      if (x > 0.631 && x < 0.952 && y > 0.546 && y < 0.596) { return P_SIGN; }
+      if (x > 0.75 && x < 0.821 && y > 0.643) { return P_ADOOR; }
+      return P_ALB;
+    }
+    /* il campanile */
+    if (x > 0.321 && x < 0.417 && y > 0.18) {
+      dx = (x - 0.369) * A; dy = y - 0.44;
+      if (dx * dx + dy * dy < 0.00072) { return P_CLOCK; }
+      if (x > 0.345 && x < 0.393 && y < 0.32 && (y > 0.238 || Math.pow((x - 0.369) / 0.024, 2) + Math.pow((y - 0.238) / 0.022, 2) < 1)) { return P_BELF; }
+      return P_CAMP;
+    }
+    if (y <= 0.18 && y > 0.018 + Math.abs(x - 0.369) * 2.7 && Math.abs(x - 0.369) < 0.06) { return P_SPIRE; }
+    if (y <= 0.18 && y > 0.17 && Math.abs(x - 0.369) < 0.062) { return P_SPIRE; }
+    /* la chiesa */
+    if (Math.abs(x - 0.155) < 0.0025 && y > 0.27 && y < 0.345) { return P_CROSS; }
+    if (Math.abs(y - 0.293) < 0.004 && Math.abs(x - 0.155) < 0.014) { return P_CROSS; }
+    if (x > 0.012 && x < 0.298 && y > 0.34 + Math.abs(x - 0.155) * 0.98 && y < 0.49) { return y < 0.355 + Math.abs(x - 0.155) * 0.98 ? P_CHROOF : (y > 0.475 ? P_CHROOF : P_CH); }
+    if (x > 0.024 && x < 0.286 && y >= 0.49) {
+      dx = (x - 0.155) * A; dy = y - 0.53;
+      if (dx * dx + dy * dy < 0.0006) { return P_ROSE; }
+      if (x > 0.12 && x < 0.19 && y > 0.645 - 0.025 * (1 - Math.abs(x - 0.155) / 0.035)) { return P_CDOOR; }
+      if (x > 0.062 && x < 0.085 && y > 0.575 && y < 0.65) { return P_CWIN; }
+      return P_CH;
+    }
+    /* le case dietro, tra la chiesa e l'albergo */
+    if (y > pbackTop(x) && x > 0.286) {
+      i = Math.floor(x * 38);
+      if (y < pbackTop(x) + 0.016) { return P_BROOF; }
+      if (h2(i, 21) > 0.5 && (x * 38) % 1 > 0.3 && (x * 38) % 1 < 0.7 && y > pbackTop(x) + 0.05 && y < pbackTop(x) + 0.09) { return P_BWIN; }
+      return P_BACK;
+    }
+    if (x > 0.44 && x < 0.455 && y > pbackTop(0.447) - 0.04 && y <= pbackTop(0.447)) { return P_CHIM; }
+    if (x > 0.53 && x < 0.543 && y > pbackTop(0.536) - 0.035 && y <= pbackTop(0.536)) { return P_CHIM; }
+    if (y > pmar(x)) { return P_MAR; }
+    return P_SKY;
+  }
+  /* la Marcia, vista dal paese: bosco, chiazze di neve, la crepa e gli alberi storti sotto la crepa */
+  function pmarTex(x, y) {
+    var crk, d, tr;
+    if (y < pmar(x) - 0.002) { return 0; }
+    crk = function (bx) { return lin(PCRK, bx); };
+    d = dpoly(PCRK, x, y);
+    if (d < 0.0045 && x > 0.35 && x < 0.56) { return 2; }                                  /* la crepa, terra viva */
+    if (d < 0.01 && x > 0.35 && x < 0.56 && y > lin(PCRK, x)) { return 3; }                 /* il gradino sotto la crepa, in ombra */
+    tr = alberi(x, y, pmar, function (bx) { return bx > 0.34 && bx < 0.57 ? crk(bx) : 9; }, 0.0085, 0.022, -0.5);
+    return tr ? 1 : -ss(0.4, 0.7, fbm(x * 12, y * 20)) * 0.9 - 0.1;
+  }
+  function pgrana(x, y) { return (0.75 + 0.5 * noise(x * 70, y * 90)) * (0.85 + 0.3 * noise(x * 120, y * 6)); }
+  function pieve(day) {
+    return function (F, t, st) {
+      st = st || {};
+      var K = F.memo("pieve.k", pmap), MT = F.memo("pieve.marcia", pmarTex), GR = F.memo("pieve.grana", pgrana), R = F.R, G = F.G, B = F.B, X = F.X, Y = F.Y, C = F.cols, AR = F.AR, AG = F.AG, AB = F.AB;
+      var n, x, y, k, r, g, b, v, a, e, i, w, dx, dy, d, alb, occ, er, eg, eb, lit, gr, c, sh, q;
+      var sereno = !!st.sereno, snowy = !day && !sereno;
+      var amb = day ? 0.55 : (sereno ? 0.065 : 0.08), aR = day ? 0.92 : 0.55, aG = day ? 0.97 : 0.72, aB = day ? 1.05 : 1.1;
+      var wf = [], cand = 0.8 + 0.2 * noise(t * 3.1, 5), bell = Math.sin(t * 0.8) * 0.004;
+      for (i = 0; i < 5; i++) { wf[i] = day ? (i === 3 ? 0.62 * (0.9 + 0.1 * noise(t * 1.3, 7)) : 0) : (0.85 + 0.15 * noise(t * (1.1 + i * 0.2), i * 3)); }
+      for (n = 0; n < F.n; n++) {
+        x = X[n]; y = Y[n]; k = K[n]; gr = GR[n]; r = g = b = 0; alb = 0; occ = 1; er = eg = eb = 0;
+        c = noise(x * 4 - t * 0.04, y * 6 + t * 0.02);
+        /* la luce delle finestre sulle facciate e sulla neve (di notte) */
+        lit = 0;
+        if (!day && (x > 0.42 || y > PG)) {
+          for (i = 0; i < 5; i++) {
+            w = PW[i];
+            if (y > PG) { dx = (x - (w[0] + w[1]) / 2) * A * (1 + (1 - y) * 2); dy = (y - (i < 3 ? 0.86 : 0.81)) * (i < 3 ? 2.6 : 3.4); lit += wf[i] * (i < 3 ? 0.2 : 0.45) / (1 + (dx * dx + dy * dy) * 160); }
+            else { dx = Math.max(w[0] - x, x - w[1], 0) * A; dy = Math.max(w[2] - y, y - w[3], 0); lit += wf[i] * 0.06 / (1 + (dx * dx + dy * dy) * 2500); }
+          }
+          if (y > PG) { dx = (x - 0.785) * A * (1 + (1 - y) * 2); dy = (y - 0.8) * 4; lit += 0.6 * wf[3] / (1 + (dx * dx + dy * dy) * 400); }
+        }
+        if (k === P_SKY) {
+          if (day) { v = cieloG(fbm(x * 2.6 + t * 0.012, y * 5 - t * 0.004), y, 0.35); er = v * 0.92; eg = v * 0.97; eb = v * 1.04; }
+          else { v = sereno ? mix(0.004, 0.012, y / 0.35) : mix(0.01, 0.024, y / 0.35) + ss(0.4, 0.8, c) * 0.014; er = v * 0.6; eg = v * 0.76; eb = v * 1.12; if (sereno) { v = stella(n, t); er += v * 0.85; eg += v * 0.9; eb += v; } }
+        } else if (k === P_MAR) {
+          /* la Marcia: una massa senza una luce. Di giorno bosco scuro e neve, la crepa chiara come una cicatrice */
+          e = MT[n];
+          if (day) {
+            v = e === 1 ? 0.035 : (e === 2 ? 0.34 : (e === 3 ? 0.05 : 0.09 - e * 0.18));
+            v = mix(v, 0.17, 0.12 + 0.18 * ss(0.1, 0.3, y));
+            er = v * 0.93; eg = v * 0.97; eb = v * 1.04;
+          } else {
+            v = e === 1 ? 0.004 : (e === 2 ? 0.016 : (e === 3 ? 0.003 : 0.007 - e * 0.014));
+            er = v * 0.6; eg = v * 0.75; eb = v * 1.1;
+          }
+        } else if (k === P_BACK) {
+          alb = 0.16 * gr; occ = 0.55 + 0.45 * ss(pbackTop(x) + 0.016, pbackTop(x) + 0.04, y);
+        } else if (k === P_BROOF) {
+          alb = 0.85; occ = 1.1;                                                              /* la neve sui tetti */
+        } else if (k === P_BWIN) {
+          if (!day && h2(Math.floor(x * 38), 22) > 0.55) { v = 0.25 * (0.85 + 0.15 * noise(t * 1.4, x * 40)); er = v; eg = v * 0.6; eb = v * 0.22; }
+          else { alb = 0.02; v = day ? 0.08 : 0.004; er = v * aR; eg = v * aG; eb = v * aB; }
+        } else if (k === P_CH) {
+          alb = 0.24 * gr; occ = 0.6 + 0.4 * ss(0.49, 0.53, y);
+          if (y > 0.49 && (x < 0.03 || x > 0.28)) { alb *= 1.3; }
+          if (y > 0.49 && Math.floor(y * 88) % 4 === 0 && y < 0.6) { alb *= 0.85; }
+        } else if (k === P_CHROOF) {
+          alb = 0.85; occ = 1.05;
+        } else if (k === P_CROSS) {
+          alb = 0.04; occ = 1; if (day) { er = 0.01; eg = 0.01; eb = 0.012; }
+        } else if (k === P_ROSE) {
+          dx = (x - 0.155) * A; dy = y - 0.53; a = Math.atan2(dy, dx); e = Math.sqrt(dx * dx + dy * dy) / 0.0245;
+          alb = (Math.abs(Math.sin(a * 4)) < 0.25 || e > 0.82 || e < 0.25) ? 0.3 : 0.02;
+          if (alb < 0.1) { v = day ? 0.03 : 0.04 * cand; er = v; eg = v * 0.62; eb = v * 0.3; }  /* il lume dentro, appena */
+        } else if (k === P_CDOOR) {
+          alb = 0.03; occ = 0.4;
+          if (Math.abs(x - 0.155) < 0.002) { alb = 0.01; }
+        } else if (k === P_CWIN) {
+          /* la cappella laterale: un lume solo */
+          a = (x - 0.062) / 0.023; e = (y - 0.575) / 0.075;
+          v = (day ? 0.5 : 0.85) * cand * (Math.abs(a - 0.5) < 0.1 || Math.abs(e - 0.45) < 0.05 ? 0.15 : 1) * (0.6 + 0.4 * e);
+          er = v; eg = v * 0.6; eb = v * 0.22;
+        } else if (k === P_CAMP) {
+          alb = 0.22 * gr; occ = 1;
+          if (x > 0.413 || x < 0.326) { alb *= day ? (x > 0.4 ? 0.65 : 1.25) : 1.1; }
+          if (Math.abs(y - 0.2) < 0.008 || Math.abs(y - 0.355) < 0.005) { alb = 0.32; }         /* le cornici */
+          if (Math.abs(y - 0.2) < 0.003 || Math.abs(y - 0.35) < 0.002) { alb = 0.7; }           /* la neve sulle cornici */
+        } else if (k === P_SPIRE) {
+          alb = Math.abs(Math.abs(x - 0.369) * 2.7 - (y - 0.018)) < 0.012 ? 0.8 : 0.12; occ = 0.9;
+          if (y > 0.17) { alb = 0.8; }
+        } else if (k === P_BELF) {
+          /* la cella campanaria, e la campana che si muove appena */
+          dx = (x - 0.369 - bell) * A; dy = y - 0.282;
+          if (Math.abs(dx) < 0.012 * (0.55 + 0.6 * sat((dy + 0.02) / 0.04)) && dy > -0.02 && dy < 0.02) { alb = 0.14; occ = 0.5; if (!day) { er = 0.004; eg = 0.003; eb = 0.002; } }
+          else { alb = 0.008; occ = 0.2; }
+        } else if (k === P_CLOCK) {
+          dx = (x - 0.369) * A; dy = y - 0.44; e = Math.sqrt(dx * dx + dy * dy) / 0.0268;
+          alb = e > 0.85 ? 0.12 : 0.55;
+          if ((Math.abs(dx) < 0.0018 && dy < 0 && dy > -0.018) || (Math.abs(dy) < 0.0025 && dx > 0 && dx < 0.014)) { alb = 0.04; }   /* le lancette, ferme */
+        } else if (k === P_ALB) {
+          alb = 0.2 * gr; occ = 0.55 + 0.45 * ss(0.36, 0.4, y);
+          if (Math.abs(y - 0.6) < 0.004 || x < 0.6) { alb *= 0.6; }
+          er += lit * alb * 2.5; eg += lit * alb * 1.5; eb += lit * alb * 0.6;
+        } else if (k === P_AROOF) {
+          alb = y < 0.348 ? 0.85 : 0.1; occ = 1;
+        } else if (k === P_CHIM) {
+          alb = y < pbackTop(x) - 0.03 && x < 0.6 ? 0.8 : 0.1; if (x > 0.6 && y < 0.265) { alb = 0.8; }
+        } else if (k === P_SIGN) {
+          /* «Alla Posta»: una fascia chiara con le lettere come segni scuri */
+          a = (x - 0.631) / 0.321; e = (y - 0.546) / 0.05;
+          alb = (e < 0.12 || e > 0.88 || a < 0.015 || a > 0.985) ? 0.12 : 0.55;
+          if (e > 0.3 && e < 0.72 && a > 0.08 && a < 0.92 && !(a > 0.38 && a < 0.43) && (a * 40) % 1 < 0.66 && h2(Math.floor(a * 40), 1) > 0.15) { alb = 0.06; }
+          if (!day) { er += lit * alb * 9; eg += lit * alb * 5.5; eb += lit * alb * 2; }
+        } else if (k === P_ADOOR) {
+          a = (x - 0.75) / 0.071;
+          alb = 0.04; occ = 0.6;
+          if (a > 0.12 && a < 0.88 && y > 0.66 && y < 0.72 && Math.abs(a - 0.5) > 0.05) { v = day ? 0.06 : 0.42 * wf[3]; er = v; eg = v * 0.62; eb = v * 0.25; }   /* il vetro della porta */
+          if (!day && y > 0.778) { er = 0.7 * wf[3]; eg = 0.42 * wf[3]; eb = 0.16 * wf[3]; }                       /* la luce sotto la porta */
+        } else if (k >= P_W) {
+          i = k - P_W; w = PW[i]; a = (x - w[0]) / (w[1] - w[0]); e = (y - w[2]) / (w[3] - w[2]);
+          if (wf[i] > 0) {
+            v = wf[i] * (day ? 1 : 1.2);
+            if (Math.abs(a - 0.5) < 0.07 || Math.abs(e - 0.42) < 0.06 || a < 0.06 || a > 0.94 || e < 0.06 || e > 0.94) { v *= 0.08; }
+            else {
+              if (e > 0.42) { v *= 0.6 + 0.25 * Math.sin(x * 400); }                                                  /* le tendine */
+              v *= 1 - 0.5 * Math.exp(-Math.pow((a - noise(t * 0.2 + i * 5, i)) * 4, 2)) * (i === 3 ? 1 : 0.5);         /* qualcuno passa, dentro */
+            }
+            er = v; eg = v * 0.64; eb = v * 0.25;
+          } else {
+            /* i vetri spenti rimandano il cielo, e le persiane */
+            alb = 0.02;
+            if (a < 0.06 || a > 0.94 || Math.abs(a - 0.5) < 0.06 || e < 0.06) { alb = 0.22; }
+            else { v = 0.12 * ss(1, 0.1, e) * (0.6 + 0.4 * noise(x * 60, y * 20)); er = v * aR; eg = v * aG; eb = v * aB; }
+          }
+          if (e > 0.94) { alb = 0.85; er = eg = eb = 0; }                                                               /* la neve sui davanzali */
+        } else if (k === P_GND) {
+          /* la neve della piazza: la traccia battuta dalla chiesa all'albergo, le ombre sotto i muri */
+          alb = 0.85 * (0.88 + 0.14 * noise(x * 40, y * 60));
+          q = y - 0.83 - 0.012 * Math.sin(x * 14) - (x - 0.155) * 0.03;
+          if (Math.abs(q) < 0.012 + (y - PG) * 0.1 && x > 0.15 && x < 0.8) { alb *= 0.7 + 0.25 * noise(x * 160, y * 30); }
+          occ = 0.55 + 0.45 * ss(PG, PG + 0.05, y);
+          dx = (x - 0.476) * A; dy = (y - 0.94) * 3; occ *= 1 - 0.45 * Math.exp(-(dx * dx + dy * dy) / 0.008);
+          if (!day) { er = alb * lit; eg = alb * lit * 0.62; eb = alb * lit * 0.26; }
+          else { er = (1 - occ) * 0.035; eg = (1 - occ) * 0.04; eb = (1 - occ) * 0.06; }
+          if (!day && lit > 0.03) { e = h2(n, 5); if (e > 0.94) { v = lit * (e - 0.94) * 24 * Math.max(0, Math.sin(t * 3 + e * 60)); er += v; eg += v * 0.8; eb += v * 0.55; } }
+        } else if (k === P_RIM) {
+          alb = 0.8; occ = 1;
+          if (!day) { er = lit * 0.6; eg = lit * 0.38; eb = lit * 0.16; }
+        } else if (k === P_ICE) {
+          /* il ghiaccio della vasca: rimanda le finestre in strisce, o il cielo */
+          dx = (x - 0.476) / 0.107; dy = (y - 0.9) / 0.036;
+          alb = 0.12; occ = 0.7;
+          v = Math.pow(sat(noise(x * 30, y * 90)), 2);
+          if (day) { er = 0.08 + 0.12 * v; eg = er * 1.04; eb = er * 1.1; }
+          else {
+            a = 0;
+            for (i = 0; i < 5; i++) { w = PW[i]; e = x - (w[0] + w[1]) / 2 * 0.6 - 0.2; a += wf[i] * Math.exp(-(e * e) / 0.0012) * 0.1; }
+            a += 0.15 * Math.exp(-Math.pow((x - 0.52) / 0.02, 2)); a *= 0.4 + v * 1.2;
+            er = a; eg = a * 0.62; eb = a * 0.3;
+          }
+        } else if (k === P_BASIN) {
+          alb = 0.16 * gr; occ = 0.5; if (y < 0.93 && Math.abs((x - 0.476) / 0.107) < 0.95 && y < 0.9 + 0.036 * Math.sqrt(1 - Math.pow((x - 0.476) / 0.107, 2)) + 0.004) { alb = 0.7; }
+          if (!day) { er = alb * lit * 0.6; eg = alb * lit * 0.37; eb = alb * lit * 0.15; }
+        } else if (k === P_COL) {
+          alb = 0.17 * gr; occ = 0.8; if (y < 0.757 || (y < 0.805 && y > 0.798)) { alb = 0.75; }
+          if (x > 0.482 && !day) { er = lit * 0.15; eg = lit * 0.09; eb = lit * 0.04; }
+        } else if (k === P_ICICLE) {
+          /* il ghiacciolo: vetro, col filo della luce */
+          alb = 0.25; occ = 1;
+          v = day ? 0.18 + 0.2 * Math.max(0, Math.sin(t * 1.5 + y * 60)) : 0.08 + 0.25 * lit + 0.06 * Math.max(0, Math.sin(t * 1.3 + y * 50));
+          er = v * (day ? 0.9 : 1); eg = v * (day ? 0.97 : 0.8); eb = v * (day ? 1.08 : 0.7);
+        }
+        r = alb * amb * occ * aR + er; g = alb * amb * occ * aG + eg; b = alb * amb * occ * aB + eb;
+        if (day && (k === P_BACK || k === P_ALB || k === P_CH || k === P_CAMP)) { v = 0.04 * (1 - ss(0.3, 0.8, y)); r = mix(r, 0.2, v); g = mix(g, 0.21, v); b = mix(b, 0.23, v); }
+        R[n] = r; G[n] = g; B[n] = b;
+        /* nell'aria: il chiarore davanti all'albergo (di notte), il fumo dei camini */
+        if (!day) {
+          v = 0;
+          for (i = 0; i < 5; i++) { w = PW[i]; dx = (x - (w[0] + w[1]) / 2) * A; dy = y - (w[2] + w[3]) / 2; v += wf[i] * 0.00045 / (dx * dx + dy * dy + 0.0018); }
+          dx = (x - 0.062) * A; dy = y - 0.61; v += 0.0002 * cand / (dx * dx + dy * dy + 0.001);
+          if (k >= P_W && k < P_W + 5) { v *= 0.2; }
+          AR[n] += v; AG[n] += v * 0.62; AB[n] += v * 0.28;
+          if (snowy) { v = 0.003 + 0.01 * ss(0.4, 0.8, c) * ss(0.2, 0.7, y); AR[n] += v * 0.6; AG[n] += v * 0.76; AB[n] += v; }
+        }
+        if (y < 0.4) {
+          v = fumo(x, y, t, 0.922, 0.255, -0.3, 0.2) + fumo(x, y, t * 0.9 + 3, 0.694, 0.27, -0.35, 0.18) * 0.8 + fumo(x, y, t * 1.1 + 7, 0.447, pbackTop(0.447) - 0.04, -0.3, 0.13) * 0.6;
+          if (v) { v *= day ? 0.11 : 0.01 + 0.012 * snowy; AR[n] += v * (day ? 0.95 : 0.7); AG[n] += v * (day ? 0.97 : 0.75); AB[n] += v; }
+        }
+      }
+      /* di giorno: la neve che gocciola dalla gronda dell'albergo */
+      if (day) {
+        for (i = 0; i < (st.disgelo ? 7 : 3); i++) {
+          a = (t * (1.2 + 0.23 * i) + i * 1.7) % 4.4;
+          if (a < 2.2) { x = 0.625 + i * 0.054; y = 0.37 + a * a * 0.09; if (y < PG) { n = Math.floor(y * F.rows) * C + Math.floor(x * C); R[n] += 0.35; G[n] += 0.36; B[n] += 0.38; } }
+        }
+      }
+      if (snowy) { F.snow(t, { k: 0.9, amb: 0.03, wind: -0.2 }); }
+    };
+  }
+
+  /* ==================================================================
+     IL CORONAMENTO, LA NOTTE DELL'8 FEBBRAIO. Il camminamento in
+     prospettiva, coi due parapetti; una lampada sola, dalla parte del
+     vuoto; il lago nero a sinistra, la gola a destra; in fondo la
+     spalla di roccia col portello. Sulla neve, le impronte che arrivano
+     al parapetto di destra e lì finiscono.
+     ================================================================== */
+  var DVY = 0.3, DW = 0.49, DH = 0.5, DT = 0.11, DZ = 17;     /* il punto di fuga, la mezza larghezza, l'altezza e lo spessore dei parapetti, dove finisce */
+  var DLAT = 0.37, DLZ = 3.15, DLH = 1.42;                    /* la lampada: di lato, quanto lontana, quanto alta (in altezze dell'occhio) */
+  var DML = [[0, 0.25], [0.11, 0.145], [0.2, 0.21], [0.3, 0.11], [0.39, 0.26], [0.44, 0.3], [0.5, 0.33]];
+  var DMR = [[0.5, 0.33], [0.56, 0.3], [0.62, 0.215], [0.71, 0.125], [0.81, 0.215], [0.9, 0.09], [1, 0.18]];
+  var D_SKY = 0, D_MT = 1, D_LAKE = 2, D_VOID = 3, D_FLOOR = 4, D_PIN = 5, D_PTOP = 6, D_ROCK = 7, D_DOOR = 8, D_POST = 9, D_ARM = 10;
+  /* le orme, nel mondo: (di lato, lontano) */
+  var DPR = (function () { var o = [], i, k; for (i = 0; i < 10; i++) { k = i / 9; o.push([mix(-0.04, 0.45, k * k * 0.45 + k * 0.55) + (i % 2 ? 0.035 : -0.035), mix(1.42, 2.25, k)]); } return o; })();
+  function dmap(x, y) {
+    var dx = x - 0.5, ax = Math.abs(dx), z, lat, ym = x < 0.5 ? lin(DML, x) : lin(DMR, x);
+    ym += 0.008 * (noise(x * 30, 7) - 0.5);
+    /* il palo della lampada, sul parapetto di destra, e il braccio */
+    if (Math.abs(x - 0.675) < 0.004 && y > 0.155 && y < 0.462) { return D_POST; }
+    if (x > 0.615 && x < 0.679 && Math.abs(y - 0.155 + 0.01 * ss(0.66, 0.615, x)) < 0.0035) { return D_ARM; }
+    if (y > DVY) {
+      z = 1 / (y - DVY); lat = ax * z;
+      if (z < DZ && lat < DW) { return D_FLOOR; }
+      z = DW / Math.max(ax, 1e-4);
+      if (z < DZ && y > DVY + (1 - DH) / z && y <= DVY + 1 / z + 0.002) { return D_PIN; }
+      z = (1 - DH) / (y - DVY); lat = ax * z;
+      if (z < DZ && lat >= DW - 0.01 && lat < DW + DT) { return D_PTOP; }
+    }
+    /* la spalla in fondo, col portello */
+    if (ax < 0.06 && y > 0.255 && y < DVY + 1 / DZ + 0.002) { return ax < 0.016 && y > 0.3 ? D_DOOR : D_ROCK; }
+    if (y > ym) { return D_MT; }
+    if (y > 0.3 + 0.03 && y > ym - 0.0) { return D_MT; }
+    if (y > 0.335 && x < 0.5) { return D_LAKE; }
+    if (y > 0.335) { return D_VOID; }
+    return D_SKY;
+  }
+  function dprints(x, y) {
+    var dx = x - 0.5, z, lat, i, e, best = 0, p;
+    if (y <= DVY + 0.02) { return 0; }
+    z = 1 / (y - DVY); lat = dx * z;
+    for (i = 0; i < DPR.length; i++) { p = DPR[i]; e = Math.pow((lat - p[0]) / 0.045, 2) + Math.pow((z - p[1]) / 0.1, 2); if (e < 1) { best = Math.max(best, 1 - e); } }
+    return best;
+  }
+  function digaMorto(F, t, st) {
+    st = st || {};
+    var K = F.memo("digaMorto.k", dmap), PR = F.memo("digaMorto.orme", dprints), GR = F.memo("pieve.grana", pgrana), R = F.R, G = F.G, B = F.B, X = F.X, Y = F.Y, C = F.cols, AR = F.AR, AG = F.AG, AB = F.AB;
+    var n, x, y, k, r, g, b, v, a, e, dx, dy, d, z, lat, lit, fog, w, q, pr;
+    /* la lampada dondola nel vento, e la sua pozza con lei */
+    var sw = 0.006 * Math.sin(t * 0.85) + 0.002 * Math.sin(t * 2.1), lx = 0.618 + sw, ly = 0.17 + Math.abs(sw) * 0.3, lp = 0.9 + 0.1 * noise(t * 2.5, 3), llat = DLAT + sw * DLZ;
+    for (n = 0; n < F.n; n++) {
+      x = X[n]; y = Y[n]; k = K[n]; r = g = b = 0; dx = x - 0.5;
+      fog = fbm(x * 3 - t * 0.05, y * 4.5 - t * 0.12);
+      if (k === D_SKY) {
+        v = mix(0.01, 0.024, y / 0.33) + ss(0.35, 0.8, fog) * 0.016; r = v * 0.6; g = v * 0.76; b = v * 1.12;
+      } else if (k === D_MT) {
+        v = 0.006 + 0.018 * ss(0.4, 0.65, noise(x * 22, y * 30) + 0.2 * noise(x * 80, y * 6)) + 0.01 * ss(0.015, 0, y - (x < 0.5 ? lin(DML, x) : lin(DMR, x)));
+        v = mix(v, 0.018, 0.4); r = v * 0.6; g = v * 0.76; b = v * 1.1;
+        if (x > 0.5 && y > 0.3) { v *= ss(0.42, 0.33, y); r *= v / 0.02; g *= v / 0.02; b *= v / 0.02; }
+      } else if (k === D_LAKE) {
+        /* il lago, nero: ondine che prendono un po' di cielo, e i cerchi della neve che ci cade */
+        z = 1 / (y - DVY + 0.004); xw = dx * z;
+        w = noise(xw * 3 + t * 0.15, z * 0.9 - t * 0.3);
+        v = 0.004 + 0.016 * Math.pow(w, 3) * ss(0.33, 0.6, y) + 0.01 * Math.exp(-(y - 0.335) * 60);
+        e = Math.pow(sat(noise(xw * 14 + t * 0.5, z * 3 - t)), 6); v += 0.02 * e;
+        r = v * 0.55; g = v * 0.72; b = v * 1.1;
+        dx = (x - 0.5) * A; v = 0.03 * lp * Math.exp(-((x - 0.47) * (x - 0.47)) / 0.004) * ss(0.34, 0.6, y) * (0.3 + 2 * e); r += v; g += v * 0.62; b += v * 0.3;
+      } else if (k === D_VOID) {
+        /* il vuoto: la gola, buia, con la foschia che sale */
+        v = 0.003 + 0.01 * ss(0.65, 0.35, y) * (0.5 + fog); r = v * 0.6; g = v * 0.75; b = v * 1.1;
+      } else if (k === D_ROCK || k === D_DOOR) {
+        /* la spalla di roccia, e il portello: lamiera, con la neve sul gradino */
+        if (k === D_DOOR) { v = 0.006 + (Math.abs(Math.abs(dx) - 0.014) < 0.003 || Math.abs(y - 0.3) < 0.003 ? 0.012 : 0); }
+        else { v = 0.008 + 0.012 * noise(x * 90, y * 60); if (y > DVY + 1 / DZ - 0.004) { v = 0.03; } }
+        v += 0.02 * lp / (1 + Math.pow((x - lx) * A * 8, 2));
+        r = v * 0.7; g = v * 0.8; b = v * 1.05;
+      } else if (k === D_FLOOR || k === D_PTOP || k === D_PIN) {
+        /* la neve del camminamento e dei parapetti: la luce della lampada cade col cubo della distanza */
+        if (k === D_FLOOR) { z = 1 / (y - DVY); lat = dx * z; q = 0; }
+        else if (k === D_PTOP) { z = (1 - DH) / (y - DVY); lat = dx * z; q = DH; }
+        else { z = DW / Math.max(Math.abs(dx), 1e-4); lat = dx > 0 ? DW : -DW; q = 1 - (y - DVY) * z; }
+        d = Math.pow(lat - llat, 2) + Math.pow(z - DLZ, 2) + Math.pow(DLH - q, 2);
+        if (k === D_PIN) { lit = (dx < 0 ? Math.max(0, llat - lat) : Math.max(0, lat - llat) * 0.15 + 0.02) / Math.pow(d, 1.5) * 0.9; }
+        else { lit = (DLH - q) / Math.pow(d, 1.5) * 1.1; }
+        lit *= lp * 0.3;
+        a = 0.85 + 0.15 * noise(lat * 20, z * 6);
+        if (k === D_FLOOR) {
+          pr = PR[n];
+          if (pr > 0) { a *= 1 - 0.9 * Math.sqrt(pr); e = PR[n - C] < pr - 0.15 ? 1.2 : 0; a += e * 0.3; lit *= 1 + e; }        /* le orme: buche d'ombra, il bordo lontano preso dalla luce */
+          a *= 0.9 + 0.1 * noise(lat * 3 + 5, z * 0.6);
+        } else if (k === D_PIN) { a = 0.18 * GR[n] + (Math.floor((y - DVY) * z * 6) % 2 ? 0.02 : 0); }
+        else { a *= 1.05; }
+        v = a * 0.028; r = v * 0.55 + a * lit; g = v * 0.72 + a * lit * 0.62; b = v * 1.1 + a * lit * 0.27;
+        e = h2(n, 5); if (lit > 0.08 && e > 0.93 && k !== D_PIN) { v = lit * (e - 0.93) * 25 * Math.max(0, Math.sin(t * 3 + e * 60)); r += v; g += v * 0.8; b += v * 0.55; }
+        v = 0.012 * ss(0.5, 0.33, y); r = mix(r, 0.012, v * 20 * 0.03); g = mix(g, 0.016, v * 20 * 0.03); b = mix(b, 0.024, v * 20 * 0.03);
+      } else if (k === D_POST || k === D_ARM) {
+        v = 0.006 + 0.25 * lp * Math.exp(-((x - lx) * (x - lx) * A * A + (y - ly) * (y - ly)) * 200);
+        if (K[n - 1] !== k && k === D_POST) { v += 0.02; }
+        r = v; g = v * 0.7; b = v * 0.45;
+      }
+      R[n] = r; G[n] = g; B[n] = b;
+      /* nell'aria: l'alone e il cono della lampada, i veli di neve */
+      dx = (x - lx) * A; dy = y - ly; d = dx * dx + dy * dy;
+      v = lp * 0.0006 / (d + 0.0005);
+      if (dy > 0) { w = 0.016 + dy * 0.45; v += lp * 0.26 * Math.exp(-(dx * dx) / (w * w)) / (1 + dy * 5); }
+      AR[n] += v; AG[n] += v * 0.64; AB[n] += v * 0.3;
+      v = (0.004 + 0.012 * ss(0.4, 0.8, fog)) * (0.4 + 0.6 * ss(0.9, 0.3, y)); AR[n] += v * 0.6; AG[n] += v * 0.76; AB[n] += v;
+    }
+    /* la lampada sopra tutto */
+    for (n = 0; n < F.n; n++) {
+      x = X[n]; y = Y[n]; if (Math.abs(x - lx) > 0.03 || Math.abs(y - ly) > 0.025) { continue; }
+      dx = (x - lx) * A; dy = y - ly;
+      if (dy < -0.003 && dy > -0.012 && Math.abs(dx) < 0.017 - (dy + 0.012) * 0.6) { v = 0.02 + 0.05 * lp; R[n] = v; G[n] = v * 0.7; B[n] = v * 0.45; }
+      else if (dx * dx + dy * dy < 0.00004) { v = 8 * lp; R[n] = v; G[n] = v * 0.8; B[n] = v * 0.5; }
+    }
+    F.snow(t, { k: 1.1, amb: 0.03, wind: 0.5 });
+  }
+  var xw;
+
+  /* ==================================================================
+     LA STRADA DEL LAGO. La strada corre sul bordo dell'acqua tra i
+     paracarri; di fronte la Marcia con la crepa a M e gli alberi
+     inclinati; in fondo la diga; a destra la villetta della Società;
+     a sinistra, sul versante, la baracca e il sentiero che ci sale.
+     Di notte (il collaudo) il lago è altissimo e nero, e la diga è
+     accesa dai riflettori.
+     ================================================================== */
+  var LH = 0.454;                                   /* la riva di là, l'orizzonte dell'acqua */
+  var LFAR = [[0.24, 0.47], [0.3, 0.37], [0.345, 0.293], [0.417, 0.346], [0.488, 0.225], [0.571, 0.321], [0.643, 0.268], [0.74, 0.47]];
+  var LCOSTA = [[0, 0.125], [0.095, 0.186], [0.202, 0.279], [0.31, 0.375], [0.393, 0.454]];
+  var LMAR = [[0.53, 0.47], [0.548, 0.454], [0.595, 0.368], [0.679, 0.261], [0.786, 0.171], [0.893, 0.118], [1, 0.089]];
+  var LCRK = [[0.6, 0.41], [0.69, 0.3], [0.762, 0.371], [0.845, 0.243], [0.955, 0.335]];
+  var LSHD = [[0.39, 0.457], [0.488, 0.482], [0.643, 0.571], [0.786, 0.671], [1, 0.707]];
+  var LSHN = [[0.39, 0.46], [0.536, 0.571], [0.631, 0.668], [0.738, 0.721], [1, 0.739]];
+  var LDX0 = 0.357, LDX1 = 0.619, LDY0 = 0.35;      /* la diga */
+  var L_SKY = 0, L_FAR = 1, L_DAM = 2, L_CREST = 3, L_COSTA = 4, L_MAR = 5, L_LAKE = 6, L_SHORE = 7, L_ROAD = 8, L_BAR = 9, L_BROOF = 10, L_BDOOR = 11, L_BWIN = 12,
+    L_VIL = 13, L_VROOF = 14, L_VCHIM = 15, L_VWIN = 16, L_VDOOR = 18, L_VSIGN = 19, L_PARA = 20, L_PTOP = 21;
+  function lroadL(y) { return 0.374 - (y - 0.457) * 0.425; }
+  function lroadR(y) { return 0.405 + (y - 0.457) * 0.394; }
+  function lmar(x) { return lin(LMAR, x) + 0.01 * (noise(x * 26, 3) - 0.5); }
+  function lcosta(x) { return lin(LCOSTA, x) + 0.008 * (noise(x * 30, 5) - 0.5); }
+  function lmap(night) {
+    return function (x, y) {
+      var i, k, py, px, hp, wp, sh = night ? LSHN : LSHD, dx;
+      /* i paracarri */
+      for (i = 0; i < 6; i++) {
+        k = i / 5; k = k * k; py = 0.5 + k * 0.39; px = lroadR(py) + 0.006 + 0.012 * k; hp = 0.02 + 0.085 * k; wp = 0.006 + 0.03 * k;
+        if (x > px && x < px + wp && y > py - hp && y < py) { return y < py - hp + 0.005 + 0.01 * k ? L_PTOP : L_PARA; }
+      }
+      /* la villetta della Società */
+      if (x > 0.893 && x < 0.921 && y > 0.543 && y < 0.62) { return L_VCHIM; }
+      if (x > 0.711 && x < 0.971 && y > 0.546 + Math.abs(x - 0.84) * 0.76 && y < 0.656) { return L_VROOF; }
+      if (x > 0.726 && x < 0.952 && y >= 0.656 && y < 0.84) {
+        if (y > 0.686 && y < 0.742 && ((x > 0.75 && x < 0.793) || (x > 0.886 && x < 0.929))) { return x < 0.8 ? L_VWIN : L_VWIN + 1; }
+        if (x > 0.816 && x < 0.862 && y > 0.775) { return L_VDOOR; }
+        if (x > 0.79 && x < 0.89 && y > 0.752 && y < 0.768) { return L_VSIGN; }
+        return L_VIL;
+      }
+      /* la baracca di assi */
+      if (x > 0.057 && x < 0.19 && y > 0.275 - (0.066 - Math.abs(x - 0.123)) * 0.9 && y < 0.284) { return L_BROOF; }
+      if (x > 0.071 && x < 0.174 && y >= 0.284 && y < 0.36) {
+        if (x > 0.114 && x < 0.133 && y > 0.305) { return L_BDOOR; }
+        if (x > 0.148 && x < 0.162 && y > 0.297 && y < 0.315) { return L_BWIN; }
+        return L_BAR;
+      }
+      /* la strada */
+      if (y > 0.457 && x > lroadL(y) && x < lroadR(y)) { return L_ROAD; }
+      if (y > 0.457 && x <= lroadL(y)) { return L_COSTA; }
+      if (y > 0.457 && x >= lroadR(y)) { return y > lin(sh, x) ? L_SHORE : L_LAKE; }
+      /* sopra la riva: il versante di qua, la Marcia, le montagne in fondo, la diga */
+      if (x < 0.4 && y > lcosta(x)) { return L_COSTA; }
+      if (x > 0.53 && y > lmar(x)) { return L_MAR; }
+      if (y > LH) { return L_LAKE; }
+      dx = (x - 0.488) / 0.131;
+      if (y > LDY0 - 0.004 && y < LDY0 + 0.004 && x > LDX0 - 0.005 && x < LDX1 + 0.005) { return L_CREST; }
+      if (y > LDY0 && Math.abs(dx) < 1 - (y - LDY0) * 1.3 + 0.03 * (y - LDY0) / 0.1) { return L_DAM; }
+      if (y > lin(LFAR, x) + 0.006 * noise(x * 40, 2) && x > 0.24 && x < 0.74) { return L_FAR; }
+      return L_SKY;
+    };
+  }
+  /* i versanti: alberi, neve, la crepa; il sentiero della baracca */
+  function lmarTex(x, y) {
+    var d;
+    if (x > 0.53 && y > lmar(x) - 0.002 && y < LH + 0.01) {
+      d = dpoly(LCRK, x, y);
+      if (d < 0.006) { return 2; }
+      if (d < 0.016 && y > lin(LCRK, x)) { return 3; }
+      return alberi(x, y, lmar, function (bx) { return lin(LCRK, bx); }, 0.0105, 0.03, -0.55) ? 1 : -ss(0.4, 0.7, fbm(x * 10, y * 16)) * 0.9 - 0.1;
+    }
+    if (x < 0.42 && y > lcosta(x) - 0.002) {
+      for (d = 0; d < 13; d++) {
+        var k = d / 12, px = 0.129 + k * 0.195 + Math.sin(k * 5) * 0.026, py = 0.371 + k * 0.189;
+        if (Math.pow((x - px) * A / 0.009, 2) + Math.pow((y - py) / 0.008, 2) < 1) { return 4; }
+      }
+      return alberi(x, y, lcosta, null, 0.012, 0.036, 0) && y < 0.62 ? 1 : -ss(0.45, 0.7, fbm(x * 10, y * 16)) * 0.9 - 0.1;
+    }
+    return 0;
+  }
+  function lago(night) {
+    return function (F, t, st) {
+      st = st || {};
+      var K = F.memo(night ? "lago.kn" : "lago.kd", lmap(night)), MT = F.memo("lago.tex", lmarTex), GR = F.memo("pieve.grana", pgrana), R = F.R, G = F.G, B = F.B, X = F.X, Y = F.Y, C = F.cols, AR = F.AR, AG = F.AG, AB = F.AB;
+      var n, x, y, k, r, g, b, v, a, e, i, dx, dy, d, z, w, alb, occ, er, eg, eb, wave, spark, c, f, sh = night ? LSHN : LSHD, ang, along, across;
+      var amb = night ? 0.05 : 0.4, aR = night ? 0.55 : 0.92, aG = night ? 0.72 : 0.97, aB = night ? 1.1 : 1.05;
+      var lit = 0.8 + 0.2 * noise(t * 1.4, 3), pad = h2(Math.floor(t * 1.6), 4) > 0.45 ? 1 : 0.3;
+      /* i riflettori: due fasci che salgono nella foschia, e si spostano appena */
+      var b1 = Math.PI + 0.36 - 0.05 * Math.sin(t * 0.4), b2 = Math.PI - 0.3 + 0.05 * Math.sin(t * 0.33 + 2);
+      var s1 = Math.sin(b1), c1 = Math.cos(b1), s2 = Math.sin(b2), c2 = Math.cos(b2);
+      for (n = 0; n < F.n; n++) {
+        x = X[n]; y = Y[n]; k = K[n]; e = MT[n]; r = g = b = 0; alb = 0; occ = 1; er = eg = eb = 0;
+        c = fbm(x * 3 - t * 0.03, y * 5 + t * 0.015);
+        if (k === L_SKY) {
+          if (night) { v = mix(0.003, 0.012, y / LH); er = v * 0.6; eg = v * 0.76; eb = v * 1.15; v = stella(n, t); er += v * 0.85; eg += v * 0.9; eb += v; }
+          else { v = cieloG(c, y, LH) * 0.8; er = v * 0.92; eg = v * 0.97; eb = v * 1.04; }
+        } else if (k === L_FAR) {
+          /* le montagne che chiudono la valle dietro la diga */
+          a = ss(0.4, 0.7, noise(x * 26, y * 30) + 0.2 * noise(x * 70, y * 8));
+          if (night) { v = 0.006 + 0.014 * a; v += 0.04 * Math.exp(-Math.pow((x - 0.488) * 5, 2)) * ss(0.25, 0.4, y); er = v * 0.7; eg = v * 0.8; eb = v * 1.05; }
+          else { v = mix(0.05 + 0.2 * a, 0.2, 0.3); er = v * 0.93; eg = v * 0.97; eb = v * 1.04; }
+        } else if (k === L_DAM) {
+          /* la diga: una vela di calcestruzzo tra due montagne. Di notte i riflettori ne fanno un palcoscenico */
+          a = (x - 0.488) / 0.131; f = Math.floor((x - LDX0) * 120);
+          v = (0.8 + 0.2 * noise(x * 100, y * 12)) * (1 - 0.3 * a * a) * (((x - LDX0) * 120) % 1 < 0.12 ? 0.8 : 1) * (1 - 0.35 * ss(LDY0, LH, y));
+          if (night) { v *= 0.55 + 0.3 * (Math.exp(-Math.pow((x - 0.43) / 0.04, 2)) + Math.exp(-Math.pow((x - 0.536) / 0.04, 2))) * ss(LH, LDY0, y); er = v * 0.92; eg = v * 0.97; eb = v * 1.04; }
+          else { v = 0.36 * v + 0.14; er = v * 0.97; eg = v; eb = v * 1.03; }
+        } else if (k === L_CREST) {
+          v = night ? 0.9 : 0.55; er = v * 0.95; eg = v; eb = v * 1.03;
+          if (night && (Math.abs(x - 0.43) < 0.006 || Math.abs(x - 0.536) < 0.006)) { er = 6; eg = 6; eb = 5.8; }
+        } else if (k === L_MAR || k === L_COSTA) {
+          /* i versanti: bosco scuro, neve, la crepa chiara; sotto la crepa gli alberi pendono verso il lago */
+          if (night) {
+            v = e === 1 ? 0.003 : (e === 2 ? 0.035 : (e === 3 ? 0.002 : (e === 4 ? 0.03 : 0.006 - e * 0.035)));
+            if (k === L_MAR) { v += 0.004 * ss(0.4, 0.2, y); }
+            er = v * 0.6; eg = v * 0.75; eb = v * 1.1;
+          } else {
+            v = e === 1 ? 0.025 : (e === 2 ? 0.42 : (e === 3 ? 0.03 : (e === 4 ? 0.12 : 0.03 - e * 0.15)));
+            v *= 0.85 + 0.3 * GR[n] - 0.15;
+            v = mix(v, 0.2, k === L_MAR ? 0.08 + 0.22 * ss(0.4, 0.1, y) : 0.05);
+            er = v * 0.93; eg = v * 0.97; eb = v * 1.04;
+          }
+        } else if (k === L_LAKE) {
+          /* il lago: di giorno color peltro, coi riflessi; di notte nero, con le colonne lunghe dei riflettori */
+          z = 1 / (y - LH + 0.008); xw = (x - 0.45) * z;
+          wave = fbm(xw * 1.6 + t * 0.1, z * 0.9 + t * 0.4);
+          spark = Math.pow(sat(noise(xw * 8 + t * 0.7, z * 4 - t * 1.4)), 4);
+          dy = y - LH;
+          if (night) {
+            v = 0.004 + 0.012 * wave * wave * ss(LH, LH + 0.2, y);
+            er = v * 0.5; eg = v * 0.68; eb = v * 1.1;
+            for (i = 0; i < 2; i++) {
+              dx = x - (i ? 0.536 : 0.43) + 0.02 * (wave - 0.5) * (1 + dy * 10); w = 0.008 + dy * 0.05;
+              v = 1.3 * Math.exp(-(dx * dx) / (w * w)) * (0.15 + 2.4 * spark) * Math.exp(-dy * 2); er += v * 0.95; eg += v; eb += v * 1.03;
+            }
+            dx = x - 0.488 + 0.03 * (wave - 0.5) * (1 + dy * 8); w = 0.08 + dy * 0.1;
+            v = 0.35 * Math.exp(-(dx * dx) / (w * w)) * (0.2 + 1.5 * spark) * Math.exp(-dy * 5); er += v * 0.9; eg += v * 0.96; eb += v * 1.04;
+            v = stella(n, t) * 0.4 * spark; er += v; eg += v; eb += v;
+          } else {
+            v = mix(0.17, 0.08, ss(LH, LH + 0.3, y)) * (0.6 + 0.8 * wave);
+            if (x > 0.53 && dy < 0.12) { v *= 1 - 0.55 * ss(0.12, 0.0, dy) * ss(0.53, 0.62, x) * (0.6 + 0.5 * wave); }      /* la Marcia, a specchio */
+            dx = x - 0.488 + 0.03 * (wave - 0.5) * (1 + dy * 8); w = 0.07 + dy * 0.06;
+            v += 0.16 * Math.exp(-(dx * dx) / (w * w)) * Math.exp(-dy * 9) * (0.4 + wave);                                    /* la diga bianca */
+            v += 0.22 * spark * ss(LH + 0.25, LH, y);
+            er = v * 0.86; eg = v * 0.95; eb = v * 1.04;
+            /* la finestra accesa della villetta, che cola nell'acqua */
+            dx = x - 0.907 + 0.01 * (wave - 0.5); if (dy > 0.18) { v = 0.12 * lit * Math.exp(-(dx * dx) / 0.0002) * (0.3 + 2 * spark); er += v; eg += v * 0.62; eb += v * 0.25; }
+          }
+          if (Math.abs(y - lin(sh, x)) < 0.006 && y > LH + 0.004) { v = night ? 0.04 : 0.1; er += v * 0.8; eg += v * 0.9; eb += v; }         /* la battigia, coi suoi ghiaccioli */
+        } else if (k === L_SHORE || k === L_ROAD) {
+          /* la neve della riva e la strada battuta, coi solchi delle ruote */
+          alb = 0.85 * (0.88 + 0.14 * noise(x * 40, y * 60));
+          if (k === L_ROAD) {
+            a = (x - lroadL(y)) / (lroadR(y) - lroadL(y));
+            alb *= 0.5; d = Math.min(Math.abs(a - 0.3), Math.abs(a - 0.7)); if (d < 0.06) { alb *= 0.55 + 0.4 * d / 0.06; }
+            if (a < 0.04 || a > 0.96) { alb *= 1.15; }
+          } else {
+            if (!night && y < lin(sh, x) + 0.03) { alb *= 0.45 + 0.3 * h2(Math.floor(x * 120), Math.floor(y * 90)); }    /* i sassi della riva scoperta */
+          }
+          occ = 1;
+          dx = (x - 0.84) * A; dy = (y - 0.85) * 3; occ *= 1 - 0.5 * Math.exp(-(dx * dx + dy * dy) / 0.012);           /* l'ombra della villetta */
+          if (!night) { er = (1 - occ) * 0.035; eg = (1 - occ) * 0.04; eb = (1 - occ) * 0.06; dx = (x - 0.907) * A; dy = (y - 0.86) * 3; v = 0.25 * lit / (1 + (dx * dx + dy * dy) * 300); er += alb * v; eg += alb * v * 0.62; eb += alb * v * 0.25; }
+          else { v = 0.035 * Math.exp(-Math.pow((x - 0.49) * 3, 2)) * ss(0.5, 0.75, y); er = alb * v * 0.9; eg = alb * v * 0.95; eb = alb * v * 1.05; }
+        } else if (k === L_BAR || k === L_BDOOR || k === L_BWIN) {
+          /* la baracca: assi verticali, la porta col lucchetto */
+          alb = (Math.floor((x - 0.071) * 115) % 2 ? 0.14 : 0.2) * GR[n]; occ = 0.6 + 0.4 * ss(0.284, 0.3, y);
+          if (k === L_BDOOR) { alb = 0.06; if (Math.abs(x - 0.13) < 0.003 && Math.abs(y - 0.33) < 0.004) { v = night ? 0.06 : 0.5 * pad; er = v; eg = v * 0.9; eb = v * 0.75; } }
+          if (k === L_BWIN) { alb = 0.02; v = night ? 0.003 : 0.1; er = v * aR; eg = v * aG; eb = v * aB; }
+        } else if (k === L_BROOF) {
+          alb = 0.85; occ = 1;
+        } else if (k === L_VIL) {
+          alb = 0.24 * GR[n]; occ = 0.55 + 0.45 * ss(0.656, 0.68, y);
+          if (x > 0.94) { alb *= 0.7; }
+          if (!night) { dx = Math.max(0.886 - x, x - 0.929, 0) * A; dy = Math.max(0.686 - y, y - 0.742, 0); v = 0.05 * lit / (1 + (dx * dx + dy * dy) * 2500); er += v; eg += v * 0.62; eb += v * 0.25; }
+          else { v = 0.012 * Math.exp(-Math.pow((x - 0.75) * 6, 2)); er = v * 0.9; eg = v * 0.95; eb = v; }
+        } else if (k === L_VROOF) {
+          alb = y < 0.546 + Math.abs(x - 0.84) * 0.76 + 0.014 ? 0.85 : 0.1; occ = 1;
+        } else if (k === L_VCHIM) {
+          alb = y < 0.552 ? 0.85 : 0.12; occ = 1;
+        } else if (k === L_VWIN || k === L_VWIN + 1) {
+          /* le persiane: di notte chiuse; di giorno aperte, e una finestra accesa */
+          i = k - L_VWIN; a = (x - (i ? 0.886 : 0.75)) / 0.043; e = (y - 0.686) / 0.056;
+          if (night) { alb = (a * 8) % 1 < 0.5 || e < 0.08 ? 0.12 : 0.06; er = alb * 0.004; eg = alb * 0.008; }
+          else if (i === 1) { v = 0.9 * lit; if (Math.abs(a - 0.5) < 0.08 || Math.abs(e - 0.45) < 0.08) { v *= 0.1; } else { v *= 1 - 0.4 * Math.exp(-Math.pow((a - noise(t * 0.25, 2)) * 4, 2)); } er = v; eg = v * 0.64; eb = v * 0.26; }
+          else { alb = 0.02; v = Math.abs(a - 0.5) < 0.08 ? 0 : 0.1 * ss(1, 0.1, e); er = v * aR; eg = v * aG; eb = v * aB; }
+          if (e > 0.92) { alb = 0.85; er = eg = eb = 0; }
+        } else if (k === L_VDOOR) {
+          alb = 0.05; occ = 0.6;
+        } else if (k === L_VSIGN) {
+          /* la targa della Società: una fascia chiara con dei segni */
+          a = (x - 0.79) / 0.1; alb = (a * 12) % 1 < 0.6 && a > 0.06 && a < 0.94 && h2(Math.floor(a * 12), 2) > 0.2 ? 0.12 : 0.5;
+          if (night) { alb *= 0.6; }
+        } else if (k === L_PARA) {
+          /* i paracarri: pietra imbiancata, scura dalla parte dell'ombra */
+          alb = (K[n - 1] !== k ? 0.75 : 0.45) * GR[n]; occ = 0.8;
+          if (night) { er = alb * 0.004; eg = alb * 0.005; eb = alb * 0.007; }
+        } else if (k === L_PTOP) {
+          alb = 0.9; occ = 1.1;
+        }
+        r = alb * amb * occ * aR + er; g = alb * amb * occ * aG + eg; b = alb * amb * occ * aB + eb;
+        R[n] = r; G[n] = g; B[n] = b;
+        /* nell'aria */
+        if (night) {
+          /* i fasci dei riflettori nella foschia, e il chiarore intorno alla diga */
+          if (y < 0.5) {
+            for (i = 0; i < 2; i++) {
+              dx = (x - (i ? 0.536 : 0.43)) * A; dy = y - 0.343;
+              along = dx * (i ? s2 : s1) + dy * (i ? c2 : c1); if (along <= 0) { continue; }
+              across = dx * (i ? c2 : c1) - dy * (i ? s2 : s1); w = 0.012 + along * 0.16;
+              v = 0.22 * Math.exp(-(across * across) / (w * w)) / (1 + along * 2.2) * (0.45 + 0.9 * c);
+              AR[n] += v * 0.92; AG[n] += v * 0.98; AB[n] += v * 1.05;
+            }
+          }
+          dx = (x - 0.488) * A; dy = (y - 0.4) * 1.6; v = 0.06 / (1 + (dx * dx + dy * dy) * 120) * (0.6 + 0.6 * c);
+          dx = (x - 0.43) * A; dy = y - 0.343; v += 0.0004 / (dx * dx + dy * dy + 0.0004);
+          dx = (x - 0.536) * A; v += 0.0004 / (dx * dx + dy * dy + 0.0004);
+          AR[n] += v * 0.92; AG[n] += v * 0.98; AB[n] += v * 1.05;
+          v = 0.006 * ss(0.3, 0.46, y) * ss(0.6, 0.46, y) * (0.4 + c); AR[n] += v * 0.7; AG[n] += v * 0.82; AB[n] += v;
+        } else {
+          /* la foschia sul lago e in fondo alla valle, il fumo della villetta, il fumo del casello */
+          v = 0.05 * ss(0.25, 0.46, y) * ss(0.62, 0.46, y) * (0.5 + 0.8 * c); AR[n] += v * 0.92; AG[n] += v * 0.96; AB[n] += v;
+          if (y < 0.62 && x > 0.75) { v = fumo(x, y, t, 0.907, 0.545, -0.45, 0.22) * 0.1; if (v) { AR[n] += v; AG[n] += v; AB[n] += v * 1.04; } }
+        }
+      }
+    };
+  }
+
+  Film.add({ fermata: fermata(false), fermataGiorno: fermata(true), pieve: pieve(false), pieveGiorno: pieve(true), digaMorto: digaMorto, lagoGiorno: lago(false), lago: lago(true) });
+})();
+</script>
+<script>
+(function () {
+  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CAP = ["", "primo", "secondo", "terzo", "quarto"], SLUG = ["via-libera", "acqua-cheta"], cur = 0, i;
+  function $(id) { return document.getElementById(id); }
   function head(code) {
     var s = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), bits = [], i, v, p = 0;
     function get(n) { var x = 0; for (var k = 0; k < n; k++) { x = x * 2 + (bits[p++] || 0); } return x; }
@@ -220,29 +1551,83 @@ figure canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     for (i = 0; i < 6; i++) { v = ALPHA.indexOf(s.charAt(i)); if (v < 0) { return null; } bits.push((v >> 4) & 1, (v >> 3) & 1, (v >> 2) & 1, (v >> 1) & 1, v & 1); }
     return { story: get(3), ch: get(3), room: get(4), moves: get(10), end: get(3) };
   }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } e.appendChild(document.createTextNode(text)); return e; }
-  var cards = document.getElementsByTagName("div"), i;
-  for (i = 0; i < cards.length; i++) { if (cards[i].className === "mode") { fill(cards[i]); } }
+  function byClass(root, tag, cls) { var a = root.getElementsByTagName(tag), k; for (k = 0; k < a.length; k++) { if ((" " + a[k].className + " ").indexOf(" " + cls + " ") >= 0) { return a[k]; } } return null; }
+  /* a che punto è ogni partita: il capitolo sta nei primi caratteri del codice salvato */
   function fill(card) {
-    var key = card.getAttribute("data-key"), href = card.getAttribute("data-href"), h = null, ends = 0, k, o = null, ps = card.getElementsByTagName("p"), state, go, a, b, txt = "";
-    for (k = 0; k < ps.length; k++) { if (ps[k].className === "state") { state = ps[k]; } if (ps[k].className === "go") { go = ps[k]; } }
+    var key = card.getAttribute("data-key"), href = card.getAttribute("data-href"), h = null, ends = 0, k, o = null, txt = "", b;
     try { h = head(localStorage.getItem(key + ".v1")); o = JSON.parse(localStorage.getItem(key + ".finali") || "null"); } catch (e) { h = null; }
     if (h && h.story !== +card.getAttribute("data-code")) { h = null; }
     if (o) { for (k in o) { if (o.hasOwnProperty(k)) { ends++; } } }
-    if (h && h.moves > 0) { txt = h.end ? "Partita finita. " : "Partita in corso: capitolo " + CAP[h.ch] + ", " + h.moves + " mosse. "; }
-    if (ends) { txt += "Finali trovati: " + ends + " su 5."; }
-    state.appendChild(document.createTextNode(txt));
+    if (h && h.moves > 0) { txt = (h.end ? "Partita finita" : "In corso: capitolo " + CAP[h.ch]) + " · tocca per continuare"; }
+    if (ends) { txt += (txt ? ". " : "") + "Finali trovati: " + ends + " su 5"; }
+    byClass(card, "span", "state").appendChild(document.createTextNode(txt));
     if (!(h && h.moves > 0)) { return; }
-    while (go.firstChild) { go.removeChild(go.firstChild); }
-    a = el("a", "chip main", h.end ? "Riapri" : "Continua"); a.href = href; go.appendChild(a);
     /* da capo: due tocchi, perché si perde la partita */
-    b = el("button", "chip", "Da capo"); b.type = "button";
+    b = document.createElement("button"); b.type = "button"; b.appendChild(document.createTextNode("ricomincia da capo"));
     b.onclick = function () {
       if (b.getAttribute("data-armed")) { window.location.href = href + "#nuova"; return; }
-      b.setAttribute("data-armed", "1"); b.className = "chip on"; b.firstChild.nodeValue = "Sicuro? Tocca ancora";
+      b.setAttribute("data-armed", "1"); b.className = "on"; b.firstChild.nodeValue = "sicuro? tocca ancora";
     };
-    go.appendChild(b);
+    byClass(card, "p", "again").appendChild(b);
   }
+  var divs = document.getElementsByTagName("div");
+  for (i = 0; i < divs.length; i++) { if (/(^| )mode( |$)/.test(divs[i].className)) { fill(divs[i]); } }
+
+  /* le linguette delle storie */
+  var tabs = $("tabs").getElementsByTagName("a"), live = null;
+  function show(k) {
+    var j;
+    cur = k;
+    for (j = 0; j < tabs.length; j++) {
+      tabs[j].className = "tab" + (j === k ? " on" : "");
+      $("p-" + j).className = "panel" + (j === k ? " on" : "");
+      $("still-" + j).className = "still" + (j === k ? " on" : "");
+    }
+    try { localStorage.setItem("ada.storia", String(k)); } catch (e) {}
+    if (live) { live(k); }
+  }
+  for (i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function (ev) { show(+this.getAttribute("data-i")); if (ev && ev.preventDefault) { ev.preventDefault(); } return false; };
+  }
+  var start = 0, hash = (window.location.hash || "").replace("#", "");
+  for (i = 0; i < SLUG.length; i++) { if (SLUG[i] === hash) { start = i; } }
+  if (!hash) { try { start = +(localStorage.getItem("ada.storia") || 0) || 0; } catch (e) {} }
+  if (start >= SLUG.length) { start = 0; }
+  show(start);
+
+  /* la scena viva: solo dove c'è un browser che regge il movimento, mai sull'e-ink */
+  var ua = navigator.userAgent || "", c = document.createElement("canvas");
+  if (/Kindle|Silk|Kobo|PocketBook|Tolino|Nook|E-?ink|BOOX/i.test(ua) || !window.requestAnimationFrame || !c.getContext || !window.Float32Array) { return; }
+  try { (0, eval)($("filmjs").text); } catch (e) { return; }
+  if (!window.Film) { return; }
+  var big = { c: $("cv") }, minis = [], items, t0 = Date.now(), last = 0;
+  var cvs = document.getElementsByTagName("canvas");
+  for (i = 0; i < cvs.length; i++) { if (cvs[i].getAttribute("data-scene")) { minis.push({ c: cvs[i], scene: cvs[i].getAttribute("data-scene") }); } }
+  items = [big].concat(minis);
+  for (i = 0; i < items.length; i++) { items[i].R = new Film.Renderer(items[i].c); items[i].F = new Film.Frame(); items[i].w = 0; }
+  document.documentElement.className += " live";
+  var scenes = [];
+  for (i = 0; i < SLUG.length; i++) { scenes.push($("p-" + i).getAttribute("data-scene")); }
+  function draw(it, t) {
+    var w = it.c.clientWidth;
+    if (!w) { return; }
+    if (w !== it.w) { it.w = w; it.R.resize(w); }
+    Film.render(it.scene, it.F, t, {}); it.R.draw(it.F, t, null, 0);
+  }
+  live = function (k) { big.scene = scenes[k]; draw(big, (Date.now() - t0) / 1000 + 0.6); };
+  live(cur);
+  for (i = 0; i < minis.length; i++) { draw(minis[i], 0.6); }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { for (var k = 0; k < items.length; k++) { items[k].R.build(); } }); }
+  var frame = 0;
+  function loop() {
+    window.requestAnimationFrame(loop);
+    var now = Date.now(), t, k, m;
+    if (now - last < 50 || document.hidden) { return; }
+    last = now; frame++; t = (now - t0) / 1000 + 0.6;
+    if (window.pageYOffset < big.c.clientHeight) { draw(big, t); }
+    if (frame % 3 === 0) { for (k = 0; k < minis.length; k++) { m = minis[k]; if (m.c.offsetParent !== null) { draw(m, t); } } }
+  }
+  window.requestAnimationFrame(loop);
 })();
 </script>
 </body>
