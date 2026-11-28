@@ -167,7 +167,7 @@ read = lambda p: open(p, encoding='utf-8').read()
 # Le storie. chiave: prefisso in localStorage; codice: il numero in testa al codice di salvataggio.
 STORIES = [
     dict(slug='via-libera', title='Via Libera', key='vialibera', code=1, cover='faro', where='Porto Scuro, novembre 1953',
-         ascii=dict(scenes='scene-vialibera-*.js', storia='storia-vialibera.js', pix=['pix.js'], nota='tutta la storia',
+         ascii=dict(scenes='scene-vialibera-*.js', film='film-vialibera-*.js', storia='storia-vialibera.js', pix=['pix.js'], nota='tutta la storia',
                     sub='per telefono', intro='Tutta la storia, in un altro stile: scene fatte di caratteri, filmati, suono. Si gioca a tocchi.'),
          blurb='Il guardiano di Punta Cieca è stato ripescato sotto il molo, e qualcuno vuole il quaderno che teneva. Un faro, quattro segnali, una mezzanotte.'),
     dict(slug='acqua-cheta', title='Acqua Cheta', key='acquacheta', code=2, cover='lagoGiorno', where='Val Sorda, febbraio 1957',
@@ -209,11 +209,11 @@ html, body { margin: 0; height: 100%; background: #0a0c11; color: #c9d3de; font-
 button { font: inherit; }
 .app { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; overflow: hidden; background: #0a0c11; }
 #stage { position: relative; flex: 0 0 auto; height: 44vh; overflow: hidden; border-bottom: 1px solid #232b37; }
-#cv { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); display: block; }
+#cv, #cvf { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); display: block; }
 #room { position: absolute; left: 12px; top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #f5a742; text-shadow: 0 0 6px #000, 0 0 12px #000; }
 #caption, #skip { display: none; }
 .film #stage { flex: 1 1 auto; height: auto; border-bottom: 0; }
-.film #cv { top: 0; transform: none; }
+.film #cv, .film #cvf { top: 0; transform: none; }
 .film #room, .film #log, .film #bar { display: none; }
 .film #skip { display: block; position: absolute; right: 10px; top: 10px; background: rgba(10, 12, 17, 0.7); }
 .film #caption { display: block; position: absolute; left: 0; right: 0; bottom: 0; min-height: 36%; padding: 34px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(10, 12, 17, 0), #0a0c11 26%); }
@@ -270,7 +270,7 @@ ASCII_HTML = r"""<!DOCTYPE html>
 </head>
 <body>
 <div class="app" id="app">
-  <div id="stage"><canvas id="cv" role="img" aria-label="La scena, disegnata a caratteri"></canvas><div id="room"></div><button type="button" class="chip" id="skip">SALTA ›</button><div id="caption" aria-live="polite"></div></div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="La scena, disegnata a caratteri"></canvas><canvas id="cvf" role="img" aria-label="La scena, disegnata a caratteri" style="display:none"></canvas><div id="room"></div><button type="button" class="chip" id="skip">SALTA ›</button><div id="caption" aria-live="polite"></div></div>
   <div id="log" aria-live="polite"></div>
   <div id="bar">
     <div class="row" id="dirs"></div>
@@ -318,7 +318,7 @@ for st in STORIES:
     eng = eng.replace(old, new)
     scenes = sorted(glob.glob(d + 'ascii/' + a['scenes']))
     assert scenes, 'mancano le scene per telefono di ' + st['slug']
-    js = '\n'.join([gfx, eng] + [read(sd + f) for f in a['pix']] + [read(d + 'ascii/' + f) for f in ('render.js', 'kit.js')] + [read(f) for f in scenes] + [read(d + 'ascii/' + f) for f in (a['storia'], 'suono.js', 'ui-touch.js')])
+    js = '\n'.join([gfx, eng] + [read(sd + f) for f in a['pix']] + [read(d + 'ascii/' + f) for f in ('render.js', 'kit.js')] + [read(f) for f in scenes] + ([read(d + 'ascii/film.js')] + [read(f) for f in sorted(glob.glob(d + 'ascii/' + a['film']))] if a.get('film') else []) + [read(d + 'ascii/' + f) for f in (a['storia'], 'suono.js', 'ui-touch.js')])
     out = ASCII_HTML % dict(css=ASCII_CSS, js=js, title=st['title'], sub=a['sub'], intro=a['intro'], slug=st['slug'])
     open(base + st['slug'] + '-ascii.html', 'w', encoding='utf-8').write(out)
     print(st['slug'] + '-ascii.html', len(out) // 1024, 'KiB')

@@ -38,7 +38,7 @@
       lab = "REPERTO  " + plain(capText || "").split("").join(" ");
       if (lab.length > 78) { lab = "REPERTO  " + plain(capText || ""); }
       ov.text(Math.max(2, 42 - lab.length / 2), 44, lab.substring(0, 80), 0.95, 3);
-      overlay = { at: now() };
+      overlay = { at: now(), plate: FR ? { w: g.w, h: 66, d: g.d } : null };
     } catch (e) { overlay = null; }
   }
   function scramble(k, t) {
@@ -47,41 +47,48 @@
     for (i = 0; i < n; i++) { if (Ascii.hash(i * 1.37) < k) { F.lum[i] = 0.12 + 0.4 * Ascii.hash(i + f * 3.1) * k; F.tint[i] = 0; F.st[i] = 0; F.ch[i] = 33 + Math.floor(Ascii.hash(i * 2.1 + f) * 90); } }
   }
   function paint(id, t, st) { if (SC[id]) { SC[id](F, t, st || {}); } }
+  /* Due tele: quella a sagome e quella «film». Una scena che ha la versione film usa quella; le altre restano a sagome. */
+  var cvf = $("cvf"), FR = window.Film ? new Film.Renderer(cvf) : null, FF = window.Film ? new Film.Frame() : null, mode = "";
+  function isFilm(id) { return !!(FR && Film.scenes[id]); }
+  function show(m) { if (m !== mode) { mode = m; cv.style.display = m === "film" ? "none" : "block"; cvf.style.display = m === "film" ? "block" : "none"; } }
   /* trenta fotogrammi al secondo; se il telefono non ce la fa si scende a venti, poi a quindici */
   var lastDraw = 0, cost = 0, step = 1 / 31;
   function frame() {
-    var t = now(), i, s, u, c, k;
+    var t = now(), i, s, u, c, k, id, st, cam = null, tt = reduce ? 3 : t;
     requestAnimationFrame(frame);
     if (t - lastDraw < (reduce ? 0.5 : step)) { return; }
     lastDraw = t;
-    F.clear(); F.cam();
     if (film) {
       s = film.def.steps[film.i]; u = t - film.stepAt;
-      c = s.cam ? s.cam(u) : [42, 28, 1]; F.cam(c[0], c[1], c[2]);
-      paint(s.scene, t, s.st ? s.st(u, t - film.at) : {});
-      k = 1 - (t - film.sceneAt) / 0.6; if (k > 0) { scramble(k, t); }
+      id = s.scene; st = s.st ? s.st(u, t - film.at) : {}; cam = s.cam ? s.cam(u) : [42, 28, 1]; tt = t;
+      k = 1 - (t - film.sceneAt) / 0.6;
       for (i = 0; i < film.def.cues.length; i++) { if (!film.cued[i] && t - film.at >= film.def.cues[i].t) { film.cued[i] = 1; Suono.play(film.def.cues[i].snd); } }
       if (film.typed && !reduce && t - film.typedAt > 2.6 + s.text.length * 0.035 && t - film.stepAt > (s.min || 0)) { nextStep(); }
-    } else if (overlay && overlay.map) {
-      paint(S.map, t, overlay.map);
-      k = 1 - (t - overlay.at) / 0.5; if (k > 0) { scramble(k, t); }
-    } else if (overlay && overlay.scene) {
-      paint(overlay.scene, reduce ? 3 : t, {});
-      k = 1 - (t - overlay.at) / 0.5; if (k > 0) { scramble(k, t); }
+    } else if (overlay && overlay.map) { id = S.map; st = overlay.map; tt = t; k = 1 - (t - overlay.at) / 0.5; }
+    else if (overlay && overlay.scene) { id = overlay.scene; st = {}; k = 1 - (t - overlay.at) / 0.5; }
+    else { id = scene; st = sceneSt; k = 1 - (t - sceneAt) / 0.5; }
+    if (overlay && overlay.plate && FR && !film) {
+      /* un reperto, stile film: la tavoletta sotto una lampada */
+      show("film"); Film.plate(FF, overlay.plate, tt); FR.draw(FF, tt, null, Math.max(0, 1 - (t - overlay.at) / 0.4));
+    } else if (isFilm(id)) {
+      show("film"); Film.render(id, FF, tt, st);
+      FR.draw(FF, tt, cam ? [cam[0] / 84, cam[1] / 56, cam[2]] : null, Math.max(0, k));
     } else {
-      paint(scene, reduce ? 3 : t, sceneSt);
-      k = 1 - (t - sceneAt) / 0.5; if (k > 0) { scramble(k, t); }
-      if (overlay) {
+      show("sagome"); F.clear(); F.cam();
+      if (cam) { F.cam(cam[0], cam[1], cam[2]); }
+      paint(id, tt, st);
+      if (k > 0) { scramble(k, t); }
+      if (overlay && !overlay.map && !overlay.scene && !film) {
         F.dim(0, 0, 84, 56, 0.35);
         k = Math.min(1, (t - overlay.at) / 0.35);
         for (i = 10 * 84; i < 47 * 84; i++) { if (Ascii.hash(i * 0.77) < k) { F.lum[i] = ov.lum[i]; F.tint[i] = ov.tint[i]; F.st[i] = ov.st[i]; F.ch[i] = ov.ch[i]; } }
       }
+      R.draw(F, t);
     }
-    R.draw(F, t);
     cost = cost * 0.9 + (now() - t) * 0.1;
     step = cost > 0.045 ? 1 / 15.5 : (cost > 0.026 ? 1 / 20.5 : 1 / 31);
   }
-  function fit() { R.resize(Math.min(app.clientWidth, 560)); }
+  function fit() { var w = Math.min(app.clientWidth, 560); R.resize(w); if (FR) { FR.resize(w); } }
   window.addEventListener("resize", fit);
 
   /* ---------- il testo che si scrive ---------- */
@@ -318,7 +325,7 @@
     $("title").className = "veil off";
     fit(); begin(fromNew);
   });
-  if (document.fonts && document.fonts.ready && document.fonts.ready.then) { document.fonts.ready.then(function () { R.build(); }); }
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) { document.fonts.ready.then(function () { R.build(); if (FR) { FR.build(); } }); }
   /* per le prove automatiche */
   window.__prova = { run: run, film: function () { return film; }, next: function () { if (film) { finishTyping(); if (film) { nextStep(); } } }, skip: function () { if (film) { endFilm(); } } };
 })();

@@ -41,7 +41,7 @@ STORIE.forEach(function (st) {
   ctx = { console: console, setInterval: function () {}, setTimeout: function () {}, window: {},
     localStorage: { getItem: function (k) { return store.hasOwnProperty(k) ? store[k] : null; }, setItem: function (k, v) { store[k] = String(v); } } };
   vm.createContext(ctx);
-  vm.runInContext(js + '\nthis.PC = PC; this.Pix = Pix; this.Ascii = Ascii; this.Story = AsciiStory;', ctx);
+  vm.runInContext(js + '\nthis.PC = PC; this.Pix = Pix; this.Ascii = Ascii; this.Story = AsciiStory; this.Film = typeof Film === "undefined" ? null : Film;', ctx);
   PC = ctx.PC; A = ctx.Ascii; S = ctx.Story; SC = A.scenes; F = new A.Field();
 
   function check(name, f) {
@@ -66,6 +66,21 @@ STORIE.forEach(function (st) {
       if (a === b) { bad(id + ': la scena non si muove'); }
     } catch (e) { bad(id + ': ERRORE ' + e.stack); }
   });
+  // le scene «film», se la pagina le ha: ogni una si calcola senza valori sbagliati e si muove
+  var FL = ctx.Film, nf = 0;
+  if (FL) {
+    Object.keys(FL.scenes).forEach(function (id) {
+      var FF = new FL.Frame(), a, b, i, bad1 = 0;
+      try {
+        FL.render(id, FF, 1.3, {}); a = FL.dump(FF, 1.3);
+        ['R', 'G', 'B', 'AR', 'AG', 'AB'].forEach(function (k) { for (i = 0; i < FF.n; i++) { if (!(FF[k][i] >= 0 && FF[k][i] < 1e6)) { bad1++; } } });
+        FL.render(id, FF, 7.9, {}); b = FL.dump(FF, 7.9); FL.render(id, FF, 0.3); nf++;
+        if (bad1) { bad('film ' + id + ': ' + bad1 + ' valori non validi'); }
+        if (a === b) { bad('film ' + id + ': la scena non si muove'); }
+      } catch (e) { bad('film ' + id + ': ERRORE ' + e.message); }
+    });
+    console.log('scene film: ' + nf);
+  }
   console.log('scene: ' + Object.keys(SC).length + ', ' + ((Date.now() - t0) / Math.max(1, frames)).toFixed(1) + ' ms a fotogramma (solo la griglia)');
   if (!SC[S.map]) { bad('manca la scena della mappa: ' + S.map); }
 
@@ -84,8 +99,8 @@ STORIE.forEach(function (st) {
     var s = PC.status(), sc = S.scene(s.room, s.ch), scSt = {};
     if (typeof sc !== 'string') { scSt = sc[1]; sc = sc[0]; }
     rooms[s.room + ' / cap. ' + s.ch] = sc;
-    if (!SC[sc]) { bad('stanza senza scena: ' + s.room + ', capitolo ' + s.ch + ' -> ' + sc); }
-    else { try { F.clear(); F.cam(); SC[sc](F, 2.2, scSt); check(sc + ' con lo stato della stanza', F); } catch (e) { bad(sc + ' con lo stato della stanza: ' + e.message); } }
+    if (!SC[sc] && !(ctx.Film && ctx.Film.scenes[sc])) { bad('stanza senza scena: ' + s.room + ', capitolo ' + s.ch + ' -> ' + sc); }
+    else if (SC[sc]) { try { F.clear(); F.cam(); SC[sc](F, 2.2, scSt); check(sc + ' con lo stato della stanza', F); } catch (e) { bad(sc + ' con lo stato della stanza: ' + e.message); } }
     blocks.forEach(function (b, i) {
       if (b.t === 'map') { try { F.clear(); F.cam(); SC[S.map](F, 2, b); check('mappa dopo «' + cmd + '»', F); } catch (e) { bad('mappa: ' + e.message); } return; }
       if (b.t !== 'img') { return; }

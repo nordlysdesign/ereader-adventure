@@ -58,6 +58,16 @@ Ogni storia si gioca in due modi, scelti dall'elenco: per e-reader (le pagine di
 - `node scripts/prova-ascii.js` gioca le due pagine per telefono lungo il percorso noto (Via Libera fino ai cinque finali) e controlla che ogni tavola abbia una scena, un filmato o una tavoletta da convertire, che ogni stanza abbia la sua scena, e le chiavi di salvataggio. `node scripts/scena-ascii.js pieve` stampa una scena nel terminale; con `--png file.png` la rende a colori con Chrome.
 - Limiti noti: i reperti convertiti sono un'impressione, non si leggono come le tavolette; le scene di giorno (`moloGiorno`, `piazzaGiorno`, `cameraGiorno`) sono più piatte di quelle di notte; le scene non conoscono i flag del motore (un portello aperto, la cuffia tolta dal gancio non si vedono); mai provato su un telefono vero (resa, fluidità, suono).
 
+## Lo stile «film» (Via Libera per telefono)
+
+Via Libera per telefono usa lo stile scelto dall'autore in `prova-film.html`: impostazioni griglia 132, immagine sotto leggera (0.4), tratti sui contorni, 17 toni, pioggia, lampo del faro ogni 5 secondi. Acqua Cheta per telefono è ancora a sagome.
+
+- `src/ascii/film.js`: il motore. Il fotogramma (`Film.Frame`: superfici R/G/B e aria AR/AG/AB in luce lineare, `memo` per le mappe fisse, `glow`, `cone`, `rain`, `text`), la pellicola (esposizione, curva, grana, vignettatura, camera che ricampiona), la traduzione in caratteri e il disegno (`Film.Renderer`), e `Film.plate`, che rende un reperto: la tavoletta dell'e-reader sotto una lampada che sfuma nel buio.
+- `film-vialibera-golfo.js` è la scena modello (golfo, finestra, segnali); `-b.js` molo di giorno, piazza, locanda; `-c.js` camera, polizia, casa, Kessel, telefonata; `-d.js` sentiero, torre, lanterna, cala; `-e.js` momenti e finali. Una scena film ha la precedenza su quella a sagome con lo stesso id; la mappa resta a sagome.
+- `ui-touch.js` tiene due tele (`#cv` a sagome, `#cvf` film) e mostra quella giusta. Le camere dei filmati sono scritte in celle 84×56 e vengono convertite.
+- `node scripts/scena-ascii.js faro` stampa una scena film; `--png` la rende a colori; `--sagome` mostra la versione vecchia; `o_pistola` un reperto.
+- Tempi misurati in Chrome sul Mac: la scena più pesante si calcola in 2,5 ms, il disegno ne prende circa 19. In Node (vm) i tempi sono falsati di molto.
+
 ## `prova-film.html`
 
 Una prova a parte, non collegata dall'elenco: la scena d'apertura di Via Libera rifatta «come un film». Invece di comporre sagome sulla griglia, calcola un'immagine vera cella per cella in luce lineare (cielo, mare in prospettiva, molo bagnato, luci che si sommano, foschia, pioggia), poi la traduce in caratteri: rampa lunga di toni, tratti ricavati dai contorni, colore continuo per carattere, immagine sfumata sotto. Ha i comandi per confrontare con la versione a sagome e per cambiare griglia, rampa, tratti. È il banco dove si cerca lo stile: se convince, va portato in `src/ascii/`.
