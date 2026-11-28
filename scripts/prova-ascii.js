@@ -6,11 +6,18 @@ var root = path.join(__dirname, '..'), fails = 0;
 function bad(m) { fails++; console.log('PROBLEMA: ' + m); }
 
 var STORIE = [
-  { page: 'acqua-cheta-ascii.html', key: 'acquacheta-ascii.', endCh: 2,
+  { page: 'acqua-cheta-ascii.html', key: 'acquacheta-ascii.', endCh: 3,
     path: ['esamina palina', 'esamina diga', 'esamina lettera', 'esamina sigarette', 'n', 'esamina fontana', 'esamina avviso', 'esamina campanile', 'esamina marcia', 'e', 'esamina banco', 'esamina stufa', 'esamina telefono',
       'esamina macchina', 'esamina minestra', 'parla donna', 'esamina olga', 'esamina vescovi', 'esamina chiave', 'usa telefono', 'prendi minestra', 'mappa', 'scheda', 'indizio', 'usa telefono', 'su', 'esamina valigia',
-      'esamina letto', 'esamina finestra', 'dormi'],
-    mustFilm: ['m_chiamata', 'm_colpo'], endings: [] },
+      'esamina letto', 'esamina finestra', 'dormi',
+      'giu', 'esamina biglietto', 'parla olga', 'parla vescovi', 'o', 'o', 'parla vedova', 'esamina malan', 'esamina mani', 'esamina marta', 'chiedi a marta di mani', 'e', 'n', 'esamina lago', 'esamina marcia', 'e',
+      'parla morandin', 'leggi fascicolo', 'esamina plastico', 'esamina fotografia', 'esamina morandin', 'o', 'esamina lucchetto', 'su', 'esamina sismografo', 'esamina lavagna', 'esamina cassetto', 'esamina calendario',
+      'esamina occhiali', 'prendi occhiali', 'mappa', 'giu', 'n', 'parla bepi', 'esamina bepi', 'esamina parapetto', 'esamina orologio', 'esamina asta', 'esamina scarichi', 'esamina portello', 'mostra occhiali a bepi',
+      'parla bepi', 'scheda', 'esamina chiavi', 'esamina lampada', 'apri portello', 'giu', 'esamina spie', 'esamina pendolo', 'esamina tubo', 'apri tubo', 'prendi relazione', 'mappa', 'su'],
+    mustFilm: ['m_chiamata', 'm_colpo'],
+    endings: [['rifiuta', 'parla morandin', 'parla morandin', 'esamina commissione', 'esamina asta', 'esamina automobile', 's', 'guarda', 's', 'guarda', 'o', 'guarda', 'e', 's', 'guarda', 'n', 'e', 'est', 'est', 'esamina quadro', 'mappa', 'usa cuffia', 'chiama milano'],
+      ['accetta', 's', 's', 'e', 'est', 'est', 'usa cuffia', 'chiama milano'], ['rifiuta', 's', 's', 'e', 'est', 'est', 'usa cuffia', 'chiama giornale'],
+      ['rifiuta', 'chiedi a bepi di scarichi', 's', 's', 'e', 'est', 'est', 'usa cuffia', 'chiama diga'], ['rifiuta', 's', 's', 'e', 'est', 'est', 'usa cuffia', 'chiama canonica']] },
   { page: 'via-libera-ascii.html', key: 'vialibera-ascii.', endCh: 3,
     path: ['esamina lampione', 'esamina faro', 'n', 'esamina manifesto', 'e', 'parla donna', 'mostra tesserino', 'esamina telefono', 'prendi grappa', 'parla uomo', 'esamina kessel', 'esamina nives', 'usa telefono', 'su',
       'esamina valigia', 'prendi pistola', 'esamina finestra', 'dormi',
@@ -74,9 +81,11 @@ STORIE.forEach(function (st) {
     if (!(f.take >= 2)) { bad('filmato ' + id + ': non dice quanti blocchi prende'); }
   }
   function look(blocks, cmd) {
-    var s = PC.status(), sc = S.scene(s.room, s.ch);
+    var s = PC.status(), sc = S.scene(s.room, s.ch), scSt = {};
+    if (typeof sc !== 'string') { scSt = sc[1]; sc = sc[0]; }
     rooms[s.room + ' / cap. ' + s.ch] = sc;
     if (!SC[sc]) { bad('stanza senza scena: ' + s.room + ', capitolo ' + s.ch + ' -> ' + sc); }
+    else { try { F.clear(); F.cam(); SC[sc](F, 2.2, scSt); check(sc + ' con lo stato della stanza', F); } catch (e) { bad(sc + ' con lo stato della stanza: ' + e.message); } }
     blocks.forEach(function (b, i) {
       if (b.t === 'map') { try { F.clear(); F.cam(); SC[S.map](F, 2, b); check('mappa dopo «' + cmd + '»', F); } catch (e) { bad('mappa: ' + e.message); } return; }
       if (b.t !== 'img') { return; }

@@ -1,5 +1,5 @@
 /* ==================================================================
-   PER TELEFONO: «Acqua Cheta» (per ora il solo capitolo 1).
+   PER TELEFONO: «Acqua Cheta», tutta.
    Quello che l'interfaccia a tocchi deve sapere di una storia: quale
    scena sta in quale stanza, i filmati, i suoni. Il motore resta
    quello di sempre.
@@ -46,12 +46,43 @@ var AsciiStory = (function () {
       { scene: "camera3", text: lines.slice(2).join(" "), st: st, cam: function (u) { var k = ease(u, 6); return [mix(50, 52, k), mix(22, 27, k), mix(1.5, 1.8, k)]; } }
     ].filter(function (s) { return s.text; }) };
   }
-  var ROOM = { "Fermata della corriera": "fermata", "Piazza della Pieve": "pieve", "Albergo «Alla Posta»": "osteria", "Camera 3": "camera3" };
+  /* un finale: prima la spina infilata nel quadro, poi quello che ne viene */
+  function finale(tx, fin, text) {
+    var lines = text.split("\n").filter(function (x) { return x; }), steps = [], i;
+    for (i = 0; i < lines.length; i++) {
+      (function (i) {
+        steps.push(i === 0 ?
+          { scene: tx, text: lines[0], st: function () { return {}; }, min: 6, cam: function (u) { var k = ease(u, 8); return [42, 28, mix(1, 1.25, k)]; } } :
+          { scene: fin, text: lines[i], st: function () { return {}; }, cam: function (u) { var k = ease(u, 10), z = 1 + 0.1 * Math.min(i - 1, 4); return [42, 28, mix(z, z + 0.12, k)]; } });
+      })(i);
+    }
+    return { name: "finale", loop: "linea", cues: [{ t: 0.1, snd: "scatto" }], steps: steps };
+  }
+  function fin(blocks, i) {
+    var f = blocks[i + 2] && blocks[i + 2].t === "img" ? blocks[i + 2].id : blocks[i].id;
+    return { def: finale(blocks[i].id, f, blocks[i + 1].s), take: f === blocks[i].id ? 2 : 3 };
+  }
+  function night(ch) { return ch === 1 || ch === 4; }
+  /* nel capitolo 4 è sereno: le scene di notte smettono di nevicare */
+  function notte(id, ch) { return ch === 4 ? [id, { sereno: true }] : id; }
+  var ROOM = {
+    "Fermata della corriera": function (ch) { return night(ch) ? notte("fermata", ch) : "fermataGiorno"; },
+    "Piazza della Pieve": function (ch) { return night(ch) ? notte("pieve", ch) : "pieveGiorno"; },
+    "Albergo «Alla Posta»": function (ch) { return ch <= 3 ? "osteria" : "osteriaNotte"; },
+    "Camera 3": function (ch) { return night(ch) ? "camera3" : "camera3Giorno"; },
+    "La Pieve, cappella laterale": function (ch) { return ch === 4 ? ["chiesa", { notte: true }] : "chiesa"; },
+    "Strada del lago": function (ch) { return ch === 4 ? "lago" : "lagoGiorno"; },
+    "Direzione lavori S.I.M.A.": function () { return "direzione"; },
+    "Baracca del geologo": function () { return "baracca"; },
+    "Coronamento della diga": function (ch) { return ch === 4 ? "digaNotte" : "diga"; },
+    "Cunicolo d'ispezione n. 2": function () { return "cunicolo"; },
+    "Il centralino": function () { return "centralino"; }
+  };
 
   return {
-    /* fin dove si gioca in questo stile: dopo, la prova si chiude col filmato del colpo */
-    trial: 1,
-    scene: function (room) { return ROOM[room] || "fermata"; },
+    trial: 0,
+    /* la scena di una stanza: un id, oppure [id, stato] */
+    scene: function (room, ch) { return ROOM[room] ? ROOM[room](ch) : "fermata"; },
     map: "mappa",
     prologo: prologo,
     /* un filmato comincia da una tavola del motore: riceve i blocchi del turno e l'indice della tavola,
@@ -61,17 +92,27 @@ var AsciiStory = (function () {
         var note = blocks[i + 2] && blocks[i + 2].t === "note" ? blocks[i + 2].s : "";
         return { def: chiamata(blocks[i + 1].s, note), take: note ? 3 : 2, after: "Esci dalla cabina. Olga sta già guardando altrove." };
       },
-      m_colpo: function (blocks, i) { return { def: colpo(blocks[i + 1].s), take: 2 }; }
+      m_colpo: function (blocks, i) { return { def: colpo(blocks[i + 1].s), take: 2 }; },
+      tx_milano: fin, tx_giornale: fin, tx_diga: fin, tx_paese: fin
     },
     /* l'ambiente: quanto vento, quanta sala, quanta pioggia, da 0 a 1 */
-    ambience: function (room) {
+    ambience: function (room, ch) {
       if (/Albergo/.test(room)) { return { vento: 0.12, sala: 1, pioggia: 0 }; }
-      if (/Camera/.test(room)) { return { vento: 0.35, sala: 0, pioggia: 0 }; }
-      return { vento: 1, sala: 0, pioggia: 0 };
+      if (/centralino/.test(room)) { return { vento: 0.05, sala: 0.5, pioggia: 0 }; }
+      if (/Camera|Direzione|Baracca/.test(room)) { return { vento: 0.35, sala: /Direzione/.test(room) ? 0.5 : 0, pioggia: 0 }; }
+      if (/Pieve, cappella/.test(room)) { return { vento: 0.15, sala: 0.1, pioggia: 0 }; }
+      if (/Cunicolo/.test(room)) { return { vento: 0.05, sala: 0.35, pioggia: 0 }; }
+      return { vento: ch === 3 ? 0.7 : 1, sala: 0, pioggia: 0 };
     },
     /* i rumori che capitano ogni tanto, stanza per stanza */
-    random: function (room) { return /Albergo/.test(room) ? ["macchina", "legna"] : []; },
+    random: function (room, ch) {
+      if (/Albergo/.test(room)) { return ch === 4 ? ["legna"] : ["macchina", "legna"]; }
+      if (/Cunicolo/.test(room)) { return ["goccia", "goccia", "goccia"]; }
+      if (/centralino/.test(room)) { return ["scatto"]; }
+      if (/Coronamento|Strada/.test(room) && ch >= 3) { return ["onda", "goccia"]; }
+      return [];
+    },
     /* parole del testo che fanno partire un suono */
-    cues: [[/Milano in cabina/, "squillo"]]
+    cues: [[/Milano in cabina/, "squillo"], [/La chiavetta di Marta entra/, "ferro"], [/La chiave grossa gira/, "ferro"], [/Il tappo di latta viene via/, "scatto"], [/Metti la cuffia/, "scatto"]]
   };
 })();

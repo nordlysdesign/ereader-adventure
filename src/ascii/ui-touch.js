@@ -13,14 +13,15 @@
   var R = new Ascii.Renderer(cv), F = new Ascii.Field(), ov = new Ascii.Field(), S = AsciiStory, SC = Ascii.scenes;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var DIR_LABEL = { nord: "NORD", sud: "SUD", est: "EST", ovest: "OVEST", su: "SU", giu: "GIÙ" };
-  var scene = "", sceneAt = 0, overlay = null, film = null, typing = null, over = false;
+  var scene = "", sceneSt = {}, sceneAt = 0, overlay = null, film = null, typing = null, over = false;
 
   function now() { return performance.now() / 1000; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.appendChild(document.createTextNode(text)); } return e; }
 
   /* ---------- la scena ---------- */
-  function roomScene() { var s = PC.status(); return S.scene(s.room, s.ch); }
-  function setScene(id) { if (id !== scene && SC[id]) { scene = id; sceneAt = now(); } }
+  /* la scena della stanza: la storia dà un id, oppure [id, stato] */
+  function roomScene() { var s = PC.status(), r = S.scene(s.room, s.ch); return typeof r === "string" ? [r, {}] : r; }
+  function setScene(r) { sceneSt = r[1] || {}; if (r[0] !== scene && SC[r[0]]) { scene = r[0]; sceneAt = now(); } }
   function plain(str) { return String(str).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[«»]/g, '"').replace(/[^\x20-\x7e]/g, "").toUpperCase(); }
   /* sopra la scena: la mappa, un momento (un'altra scena, per un turno), oppure un reperto,
      cioè la tavoletta dell'e-reader tradotta in caratteri */
@@ -68,7 +69,7 @@
       paint(overlay.scene, reduce ? 3 : t, {});
       k = 1 - (t - overlay.at) / 0.5; if (k > 0) { scramble(k, t); }
     } else {
-      paint(scene, reduce ? 3 : t, {});
+      paint(scene, reduce ? 3 : t, sceneSt);
       k = 1 - (t - sceneAt) / 0.5; if (k > 0) { scramble(k, t); }
       if (overlay) {
         F.dim(0, 0, 84, 56, 0.35);
@@ -185,7 +186,7 @@
       else if (b.t === "chapter") { e = el("div", "chapter"); e.appendChild(el("span", "", b.n)); e.appendChild(el("h2", "", b.s)); box.appendChild(e); }
       else if (b.t === "end") { box.appendChild(el("p", "end", b.s)); }
       else if (b.t === "img") {
-        if (b.id === home || shown) { continue; }
+        if (b.id === home[0] || shown) { continue; }
         if (SC[b.id]) { setOverlay(b.id); shown = true; box.appendChild(el("p", "tag", b.cap)); }
         else if (/^o_/.test(b.id)) { setOverlay(b.id, null, b.cap); shown = true; box.appendChild(el("p", "tag", "Reperto · " + b.cap)); }
       }
@@ -309,7 +310,7 @@
   var fromNew = window.location.hash === "#nuova";
   if (fromNew) { try { window.location.hash = ""; } catch (e) { /* resta */ } }
   /* dietro il titolo: la scena dove la partita è rimasta, o la prima */
-  try { PC.start(false); scene = roomScene(); } catch (e) { scene = ""; }
+  try { PC.start(false); setScene(roomScene()); } catch (e) { scene = ""; }
   fit();
   requestAnimationFrame(frame);
   $("start-btn").addEventListener("click", function () {

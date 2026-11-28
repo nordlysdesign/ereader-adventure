@@ -57,12 +57,13 @@
       F.rect(66, 51, 73, 56, 0.1, 0); F.path([[66, 56], [66, 51], [73, 51], [73, 56]], 0.45, 0); F.line(68, 50, 71, 50, 0.45, 0);
       ada(F, 53, 59, 1.15, -1, 0.85);
     }
-    snowfall(F, t);
+    if (!st.sereno) { snowfall(F, t); }
   }
 
   /* ================= LA PIAZZA ================= */
-  function pieve(F, t) {
+  function pieve(F, t, st) {
     var i, x, y;
+    st = st || {};
     sky(F, t, 30);
     /* la Marcia, dietro i tetti: una massa senza una luce */
     mountain(F, [[0, 16], [10, 9], [22, 6], [36, 10], [50, 5], [64, 9], [74, 6], [84, 12]], 0.02, 0.3);
@@ -97,7 +98,7 @@
     F.ell(40, 50.4, 9, 2, 0.08, 0); F.path([[31, 50.4], [33.5, 52.2], [40, 52.6], [46.5, 52.2], [49, 50.4]], 0.34, 0); F.path([[31, 50.4], [34, 49], [40, 48.6], [46, 49], [49, 50.4]], 0.24, 0);
     F.rect(39, 43, 41, 50, 0.16, 0); F.line(39, 43, 39, 50, 0.32, 0); F.rect(38, 42, 42, 43, 0.3, 0);
     F.line(42.6, 45, 42.6, 49.4, 0.7, 4, { st: 2 }); F.line(41, 45, 42.6, 45, 0.4, 0);
-    snowfall(F, t);
+    if (!st.sereno) { snowfall(F, t); }
   }
 
   /* ================= L'ALBERGO ================= */
@@ -291,39 +292,5 @@
     F.snow(t, 9, 3, 0.4, 8, { x0: 75, x1: 82, y0: 31, y1: 40 });
   }
 
-  /* ================= LA MAPPA ================= */
-  /* Non una tavola: uno schema, come lo disegnerebbe Ada su un tovagliolo. st = { visited, room } */
-  var PLACE = { corriera: [42, 47, "CORRIERA"], piazza: [42, 34, "PIAZZA"], albergo: [67, 34, "ALBERGO"], chiesa: [15, 34, "CHIESA"], strada: [42, 21, "STRADA DEL LAGO"] };
-  var LINK = [["corriera", "piazza"], ["piazza", "albergo"], ["piazza", "chiesa"], ["piazza", "strada"]];
-  var ALIAS = { camera: "albergo", centralino: "albergo" };
-  function mappa(F, t, st) {
-    var vis = {}, seen = {}, here = ALIAS[st.room] || st.room, id, i, a, b, p, w, name, on;
-    for (id in st.visited) { if (st.visited.hasOwnProperty(id)) { vis[ALIAS[id] || id] = 1; } }
-    for (id in vis) { if (vis.hasOwnProperty(id)) { seen[id] = 1; } }
-    for (i = 0; i < LINK.length; i++) { if (vis[LINK[i][0]]) { seen[LINK[i][1]] = 1; } if (vis[LINK[i][1]]) { seen[LINK[i][0]] = 1; } }
-    /* curve di livello, appena accennate */
-    F.shade(0, 0, 84, 56, function (px, py) { var v = fbm(px * 0.045, py * 0.07) * 7; return v - Math.floor(v) < 0.1 ? 0.1 : 0; }, 0, 0, "s13");
-    /* il lago, e la Marcia di là */
-    F.ell(66, 12, 15, 6.5, 0.02, 4);
-    F.shade(50, 5, 82, 19, function (px, py) { var d = ((px - 66) * (px - 66)) / 225 + ((py - 12) * (py - 12)) / 42; return d < 1 ? 0.12 + 0.12 * noise(px * 0.3 + t * 0.3, py * 1.6) : null; }, 4, 0, "s14", 2);
-    F.text(59, 12, "LAGO DEL GORGO", 0.6, 4);
-    F.path([[70, 3], [74, 1], [77, 3], [80, 1], [83, 3]], 0.32, 0); F.text(72, 4, "LA MARCIA", 0.34, 0);
-    F.rect(55, 1.6, 60, 2.4, 0.5, 0, { st: 6 }); F.text(47, 2, "LA DIGA", 0.4, 0);
-    F.text(3, 12, "VAL SORDA", 0.9, 3); F.text(3, 14, "FEBBRAIO 1957", 0.4, 0);
-    F.text(4, 46, "N", 0.6, 0); F.line(4.4, 44.6, 4.4, 41.6, 0.5, 0, { st: 2 }); F.text(4, 41, "^", 0.6, 0);
-    for (i = 0; i < LINK.length; i++) {
-      a = PLACE[LINK[i][0]]; b = PLACE[LINK[i][1]];
-      if (seen[LINK[i][0]] && seen[LINK[i][1]]) { F.line(a[0], a[1], b[0], b[1], 0.3, 0); }
-    }
-    for (id in PLACE) {
-      if (!PLACE.hasOwnProperty(id) || !seen[id]) { continue; }
-      p = PLACE[id]; name = vis[id] ? p[2] : "?"; w = name.length / 2 + 2; on = id === here;
-      F.rect(p[0] - w, p[1] - 1.6, p[0] + w, p[1] + 1.6, 0.02, 0);
-      F.path([[p[0] - w, p[1] - 1.6], [p[0] + w, p[1] - 1.6], [p[0] + w, p[1] + 1.6], [p[0] - w, p[1] + 1.6], [p[0] - w, p[1] - 1.6]], on ? 0.9 : 0.4, on ? 1 : 0);
-      F.text(p[0] - name.length / 2, p[1], name, on ? 1 : 0.6, on ? 3 : 0);
-      if (on) { F.glow(p[0], p[1], w * 1.8, 4, 0.22 + 0.12 * Math.sin(t * 3), 1); }
-    }
-  }
-
-  A.add({ fermata: fermata, pieve: pieve, osteria: osteria, camera3: camera3, digaMorto: digaMorto, m_chiamata: chiamata, mappa: mappa });
+  A.add({ fermata: fermata, pieve: pieve, osteria: osteria, camera3: camera3, digaMorto: digaMorto, m_chiamata: chiamata });
 })();

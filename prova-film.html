@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<title>Prova: il golfo, come un film</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Old+Standard+TT:ital,wght@0,400;1,400&amp;display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; background: #07090d; color: #c9d3de; font-family: 'IBM Plex Mono', Menlo, monospace; font-size: 14px; line-height: 1.5; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.wrap { max-width: 560px; margin: 0 auto; padding-bottom: 40px; }
+.stage { position: relative; background: #07090d; }
+canvas { display: block; width: 100%; height: auto; }
+#old { display: none; }
+.label { position: absolute; left: 12px; top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #f5a742; text-shadow: 0 0 6px #000, 0 0 12px #000; }
+.fps { position: absolute; right: 12px; top: 10px; font-size: 11px; color: #5f6b7a; text-shadow: 0 0 6px #000; }
+.cap { padding: 18px 20px 6px; font-family: 'Old Standard TT', Georgia, serif; font-size: 19px; line-height: 1.42; color: #efe8d6; }
+.ctl { padding: 10px 16px 0; }
+.ctl .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+.ctl .name { flex: 0 0 92px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #7f8c9b; }
+button { font: 600 12px/1 'IBM Plex Mono', Menlo, monospace; color: #c9d3de; background: transparent; border: 1px solid #3a4656; border-radius: 3px; padding: 0 10px; min-height: 36px; cursor: pointer; }
+button.on { background: #f5a742; border-color: #f5a742; color: #07090d; }
+.note { padding: 4px 20px; color: #7f8c9b; font-size: 12.5px; }
+a { color: #f5a742; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv" role="img" aria-label="Il golfo di Porto Scuro, di notte, sotto la pioggia: prova di stile"></canvas>
+    <canvas id="old"></canvas>
+    <div class="label" id="label">Molo dei piroscafi</div>
+    <div class="fps" id="fps"></div>
+  </div>
+  <p class="cap">Arrivi con l'ultima corsa, sotto una pioggia che non cade: insiste. In fondo al golfo il faro fa il suo lavoro: un lampo, buio, un lampo.</p>
+  <div class="ctl">
+    <div class="row"><span class="name">Versione</span><button data-k="ver" data-v="film" class="on">Nuova: film</button><button data-k="ver" data-v="old">Prima: sagome</button></div>
+    <div class="row"><span class="name">Griglia</span><button data-k="cols" data-v="96">96</button><button data-k="cols" data-v="132" class="on">132</button><button data-k="cols" data-v="176">176</button><button data-k="cols" data-v="220">220</button></div>
+    <div class="row"><span class="name">Immagine sotto</span><button data-k="under" data-v="0">Niente</button><button data-k="under" data-v="0.4" class="on">Leggera</button><button data-k="under" data-v="0.75">Forte</button><button data-k="under" data-v="1">Solo immagine</button></div>
+    <div class="row"><span class="name">Tratti</span><button data-k="edge" data-v="1" class="on">Sui contorni</button><button data-k="edge" data-v="0">Solo toni</button></div>
+    <div class="row"><span class="name">Caratteri</span><button data-k="ramp" data-v="long" class="on">70 toni</button><button data-k="ramp" data-v="short">17 toni</button><button data-k="ramp" data-v="num">Lettere e cifre</button></div>
+    <div class="row"><span class="name">Pioggia</span><button data-k="rain" data-v="1" class="on">Sì</button><button data-k="rain" data-v="0">No</button></div>
+    <div class="row"><span class="name">Faro</span><button data-k="lamp" data-v="spin" class="on">Fascio che gira</button><button data-k="lamp" data-v="flash">Lampo ogni 5 s</button></div>
+  </div>
+  <p class="note">Prova di stile, una scena sola: la scena è calcolata come un'immagine (cielo, mare, luci, pioggia) e poi tradotta in caratteri. «Solo immagine» mostra il fotogramma senza la trama. <a href="index.html">Torna alle storie</a></p>
+</div>
+
+<!-- la versione di prima, per il confronto -->
+<script src="src/ascii/render.js"></script>
+<script src="src/ascii/kit.js"></script>
+<script src="src/ascii/scene-vialibera-a.js"></script>
+<script>
+/* ==================================================================
+   PROVA «COME UN FILM». Una scena sola: il golfo di Porto Scuro.
+   Prima si calcola un'immagine vera, cella per cella, in luce lineare
+   (cielo, mare in prospettiva, molo bagnato, luci che si sommano,
+   foschia, pioggia). Poi l'immagine si traduce in caratteri: il tono
+   sceglie il carattere su una rampa lunga, i contorni diventano tratti
+   / | \ -, e ogni carattere prende il colore del suo punto.
+   ================================================================== */
+(function () {
+  "use strict";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), oldCv = document.getElementById("old");
+  var P = { ver: "film", cols: 132, under: 0.4, edge: 1, ramp: "long", rain: 1, lamp: "spin" };
+  var RAMPS = {
+    long: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+    short: " .·:;-=+ox0O8B$Q@",
+    num: " .,:;i1tfLCG08@"
+  };
+  var ASPECT = 0.9, COLS, ROWS, N, cw, ch, atlas, amap, mask, mctx, small, sctx, simg, glow, gctx, gimg;
+  var kind, aux, R, G, B, L, CH;
+
+  /* ---------- rumore ---------- */
+  function h2(x, y) { var h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  function noise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = h2(xi, yi), b = h2(xi + 1, yi), c = h2(xi, yi + 1), d = h2(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y) { return 0.5 * noise(x, y) + 0.27 * noise(x * 2.03 + 7.1, y * 2.03 + 3.3) + 0.15 * noise(x * 4.1 + 1.7, y * 4.1 + 9.2) + 0.08 * noise(x * 8.3 + 5, y * 8.3 + 2); }
+  function sat(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ss(a, b, v) { var k = sat((v - a) / (b - a)); return k * k * (3 - 2 * k); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+
+  /* ---------- la geometria della scena (x, y da 0 a 1; y cresce in giù) ---------- */
+  var YH = 0.5;                       /* l'orizzonte */
+  var LX = 0.705, LY = 0.168;         /* la lanterna del faro */
+  var BX = 0.215, BY = 0.31;          /* la lampadina del lampione */
+  var VPX = 0.47;                     /* il punto di fuga delle assi */
+  function ridge(x) { return YH - 0.012 - 0.15 * ss(0.36, 0.9, x) - 0.012 * noise(x * 14, 3) - 0.02 * ss(0.9, 1, x); }
+  function coast(x) { return YH - 0.012 - 0.022 * noise(x * 7, 9) * ss(0.36, 0.0, x); }
+  function pierTop(x) { return 0.775 - 0.05 * x; }
+  function ada(x, y) {
+    var s = 0.3, lx = (x - 0.385) * ASPECT / s, ly = (y - 0.985) / s, w;
+    if (ly > 0.1 || ly < -1) { return false; }
+    if (ly > -0.74) { w = mix(0.165, 0.215, (ly + 0.74) / 0.84); if (ly < -0.66) { w *= ss(-0.75, -0.66, ly) * 0.35 + 0.65; } return Math.abs(lx) < w; }
+    if (lx * lx + (ly + 0.8) * (ly + 0.8) * 0.8 < 0.0045) { return true; }                       /* la nuca */
+    if (Math.abs(ly + 0.862) < 0.014 && Math.abs(lx) < 0.155) { return true; }                    /* la tesa */
+    return ly < -0.862 && ly > -0.975 && Math.abs(lx) < 0.078 - 0.012 * ss(-0.9, -0.975, ly);      /* la cupola del cappello */
+  }
+  /* che cosa c'è in un punto: dal più vicino al più lontano */
+  var SKY = 0, SEA = 1, LAND = 2, TOWER = 3, LANT = 4, HOUSE = 5, WIN = 6, PIER = 7, POLE = 8, BULB = 9, ADA = 10, BITT = 11, FAR = 12, CASE = 13;
+  function what(x, y) {
+    var dxb = (x - BX) * ASPECT, dyb = y - BY, tw, k;
+    if (dxb * dxb + dyb * dyb < 0.00013) { return BULB; }
+    if (ada(x, y)) { return ADA; }
+    if (x > 0.515 && x < 0.585 && y > 0.875 && y < 0.965) { return CASE; }                        /* la valigia */
+    if (Math.abs(x - 0.163) < 0.0045 && y > 0.3 && y < pierTop(x) + 0.03) { return POLE; }
+    if (y > 0.292 && y < 0.303 && x > 0.163 && x < 0.225 && Math.abs(y - (0.3 - (x - 0.163) * 0.1)) < 0.0045) { return POLE; }
+    if (y > 0.292 && y < 0.305 && x > 0.196 && x < 0.236) { return POLE; }                        /* il cappello del lampione */
+    k = (x - 0.635) * ASPECT;
+    if (y > 0.725 && y < 0.79 && Math.abs(k) < 0.017 + 0.004 * ss(0.74, 0.725, y)) { return BITT; }
+    if (y > pierTop(x) && x < 0.7 + (y - 0.74) * 0.62) { return PIER; }
+    if (y < YH) {
+      tw = 0.0105 + 0.013 * ss(LY, ridge(LX), y);
+      if (Math.abs(x - LX) < tw / ASPECT && y > LY + 0.018 && y < ridge(LX) + 0.004) { return TOWER; }
+      if (Math.abs(x - LX) < 0.017 / ASPECT && y > LY - 0.02 && y <= LY + 0.018) { return LANT; }
+      if (y > LY - 0.047 && y <= LY - 0.02 && Math.abs(x - LX) < (0.02 - (LY - 0.02 - y) * 0.7) / ASPECT) { return LANT + 100; }   /* la cupola */
+      if (x > 0.79 && x < 0.86 && y > ridge(0.825) - 0.04 && y < ridge(x) + 0.004) {
+        if (x > 0.805 && x < 0.822 && y > ridge(0.825) - 0.027 && y < ridge(0.825) - 0.011) { return WIN; }
+        return HOUSE;
+      }
+      if (x > 0.78 && x < 0.87 && y > ridge(0.825) - 0.04 - (0.045 - Math.abs(x - 0.825)) * 0.55 && y <= ridge(0.825) - 0.04) { return HOUSE; }
+      if (x > 0.34 && y > ridge(x)) { return LAND; }
+      if (x <= 0.4 && y > coast(x)) { return FAR; }
+      return SKY;
+    }
+    if (x > 0.3 && y < YH + 0.018 + 0.03 * ss(0.4, 1, x) + 0.006 * noise(x * 30, 1)) { return LAND; }
+    return SEA;
+  }
+
+  /* ---------- la griglia ---------- */
+  function setup() {
+    var cssW = Math.min(document.querySelector(".wrap").clientWidth, 560), dpr = Math.min(window.devicePixelRatio || 1, 3), i, j, x, y, k;
+    COLS = P.cols; cw = Math.max(2, Math.round(cssW * dpr / COLS)); ch = Math.round(cw / 0.6);
+    ROWS = Math.round(COLS * cw / ASPECT / ch); N = COLS * ROWS;
+    cv.width = COLS * cw; cv.height = ROWS * ch;
+    kind = new Uint8Array(N); aux = new Float32Array(N); R = new Float32Array(N); G = new Float32Array(N); B = new Float32Array(N); L = new Float32Array(N); CH = new Uint16Array(N);
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        x = (i + 0.5) / COLS; y = (j + 0.5) / ROWS; k = what(x, y);
+        kind[j * COLS + i] = k > 99 ? LANT : k; aux[j * COLS + i] = k > 99 ? 1 : 0;
+      }
+    }
+    mask = document.createElement("canvas"); mask.width = cv.width; mask.height = cv.height; mctx = mask.getContext("2d");
+    small = document.createElement("canvas"); small.width = COLS; small.height = ROWS; sctx = small.getContext("2d"); simg = sctx.createImageData(COLS, ROWS);
+    glow = document.createElement("canvas"); glow.width = COLS; glow.height = ROWS; gctx = glow.getContext("2d"); gimg = gctx.createImageData(COLS, ROWS);
+    buildAtlas();
+  }
+  function buildAtlas() {
+    var chars = "", i, g;
+    for (i = 33; i < 127; i++) { chars += String.fromCharCode(i); }
+    chars += "·";
+    atlas = document.createElement("canvas"); atlas.width = cw * chars.length; atlas.height = ch;
+    g = atlas.getContext("2d");
+    g.font = "600 " + Math.max(4, Math.round(ch * 0.95)) + "px 'IBM Plex Mono', Menlo, Consolas, monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+    for (i = 0; i < chars.length; i++) { g.fillText(chars.charAt(i), i * cw + cw / 2, ch / 2 + 1); }
+    amap = {};
+    for (i = 0; i < chars.length; i++) { amap[chars.charCodeAt(i)] = i; }
+  }
+
+  /* ---------- il fotogramma: la luce di ogni punto ---------- */
+  function shade(t) {
+    var th = t * 2 * Math.PI / 10, face, side, flare, i, j, n, x, y, k, r, g, b, v, dx, dy, d, z, xw, w, wave, lampV, beamV, along, bw, fog, cloud, wet, tw, a, rain, col, ph, e, glit, facing, spark;
+    /* il faro: un fascio che gira (si vede due volte per giro: una viene verso di te, una va via), oppure il lampo del portolano */
+    if (P.lamp === "spin") { face = Math.cos(th); side = Math.sin(th); flare = Math.pow(sat((face - 0.55) / 0.45), 3); facing = 1; }
+    else { k = (t % 5); v = k < 0.7 ? Math.sin(k / 0.7 * Math.PI) : 0; face = 1; side = 0; flare = v; facing = v; }
+    for (j = 0; j < ROWS; j++) {
+      y = (j + 0.5) / ROWS;
+      for (i = 0; i < COLS; i++) {
+        n = j * COLS + i; x = (i + 0.5) / COLS; k = kind[n];
+        r = g = b = 0;
+        /* la luce del lampione nell'aria: un cono sotto la lampadina, più l'alone */
+        dx = (x - BX) * ASPECT; dy = y - BY; d = dx * dx + dy * dy;
+        lampV = 0.00055 / (d + 0.0004);
+        if (dy > 0) { w = 0.014 + dy * 0.36; lampV += 0.2 * Math.exp(-(dx * dx) / (w * w)) / (1 + dy * 7); }
+        /* il fascio del faro nella foschia */
+        dx = (x - LX) * ASPECT; dy = y - LY; d = dx * dx + dy * dy; beamV = 0;
+        fog = 0.55 + 0.9 * fbm(x * 5 - t * 0.05, y * 7 + t * 0.03);
+        if (P.lamp === "spin") {
+          along = dx * (side >= 0 ? 1 : -1);
+          if (along > 0 && Math.abs(side) > 0.05) {
+            bw = 0.006 + along * (0.07 + 0.5 * (1 - Math.abs(side)));
+            beamV = Math.exp(-(dy * dy) / (bw * bw)) * Math.pow(Math.abs(side), 0.6) / (1 + along * 2.2) * (face > 0 ? 1 : 0.55) * 0.9;
+          }
+          beamV += flare * 0.007 / (d + 0.006) + 0.0003 / (d + 0.0003) * (0.35 + 0.65 * Math.abs(face));
+        } else {
+          beamV = facing * (0.02 / (d + 0.01) + 0.6 * Math.exp(-(dy * dy) / (0.0002 + dx * dx * 0.012)) / (1 + Math.abs(dx) * 3)) + 0.00012 / (d + 0.0003);
+        }
+        beamV *= fog;
+
+        if (k === SKY) {
+          cloud = fbm(x * 2.6 + t * 0.012, y * 5.5 - t * 0.004); cloud = ss(0.3, 0.75, cloud);
+          v = mix(0.004, 0.016, y / YH) + cloud * (0.008 + 0.018 * y / YH);
+          /* le nuvole basse prendono la luce del fascio e quella del paese */
+          v += cloud * beamV * 0.35 + cloud * 0.02 * Math.exp(-(x - 0.1) * (x - 0.1) * 14) * ss(0.2, YH, y);
+          r = v * 0.62; g = v * 0.78; b = v * 1.08;
+          v = 0.022 * Math.exp(-(YH - y) * 22);      /* la foschia sull'orizzonte */
+          r += v * 0.5; g += v * 0.6; b += v * 0.75;
+        } else if (k === FAR) {
+          v = 0.006; r = v; g = v * 1.1; b = v * 1.4;
+          /* le luci del paese, lontane */
+          e = Math.floor(x * 70); if (h2(e, 3) > 0.72 && Math.abs(y - (YH - 0.014 - 0.012 * h2(e, 5))) < 0.5 / ROWS + 0.002) { v = 0.5 + 0.5 * noise(t * 2 + e, e); r += 1.1 * v; g += 0.62 * v; b += 0.22 * v; }
+        } else if (k === LAND) {
+          v = 0.007 + 0.012 * noise(x * 60, y * 90) * ss(YH - 0.2, YH + 0.03, y);
+          /* la cresta prende la luce quando il fascio le passa sopra, e sempre un filo dal cielo */
+          a = ss(0.03, 0.0, y - ridge(x)); v += a * (0.02 + beamV * 0.5);
+          r = v * 0.8; g = v * 0.95; b = v * 1.15;
+          if (y > YH) { v = 0.02 * noise(x * 40 + t * 0.5, y * 60); r += v; g += v * 1.1; b += v * 1.3; }      /* la risacca sugli scogli */
+        } else if (k === TOWER) {
+          tw = Math.floor((y - LY) / 0.036) % 2;
+          a = 0.5 + 0.5 * ((x - LX) * ASPECT / 0.02);          /* un cilindro: più chiaro da una parte */
+          v = (tw ? 0.06 : 0.6) * (0.07 + 0.1 * (1 - a) + 0.2 * Math.exp(-(y - LY) * 14) + 0.3 * flare);
+          r = v * 0.95; g = v; b = v * 1.08;
+        } else if (k === LANT) {
+          if (aux[n]) { v = 0.03 + 0.1 * flare; r = v; g = v; b = v * 1.1; }
+          else { v = 0.9 + 5 * flare + 1.2 * Math.abs(side) * (P.lamp === "spin" ? 1 : facing); if (Math.abs(((x - LX) * ASPECT / 0.017 * 2) % 1) < 0.12) { v *= 0.4; } r = v; g = v * 0.86; b = v * 0.58; }
+        } else if (k === HOUSE) {
+          v = 0.012 + 0.03 * flare; r = v; g = v; b = v * 1.15;
+        } else if (k === WIN) {
+          v = 1.3 * (0.85 + 0.15 * noise(t * 1.7, 4)); r = v; g = v * 0.6; b = v * 0.2;
+        } else if (k === SEA) {
+          z = 1 / (y - YH + 0.006); xw = (x - VPX) * z;
+          wave = fbm(xw * 2.2 + t * 0.12, z * 1.3 + t * 0.55);
+          spark = Math.pow(sat(noise(xw * 9 + t * 0.8, z * 5 - t * 1.6)), 4);
+          v = 0.006 + 0.034 * wave * wave * ss(YH, YH + 0.2, y) + 0.016 * spark * ss(YH, YH + 0.3, y) + 0.012 * Math.exp(-(y - YH) * 30);
+          r = v * 0.45; g = v * 0.72; b = v * 1.1;
+          /* il sentiero di luce sotto il faro: più largo e più rotto venendo avanti */
+          w = 0.01 + (y - YH) * 0.22; dx = x - LX + 0.02 * (wave - 0.5) * (1 + (y - YH) * 8);
+          glit = Math.exp(-(dx * dx) / (w * w)) * (0.25 + 2.2 * spark) * (0.1 + 1.6 * flare + (P.lamp === "spin" ? 0.25 * Math.abs(face) : 0)) * Math.exp(-(y - YH) * 2.2);
+          r += glit; g += glit * 0.84; b += glit * 0.55;
+          /* il fascio che spazza l'acqua */
+          v = beamV * 0.22 * (0.4 + spark * 2); r += v; g += v * 0.9; b += v * 0.7;
+          /* le luci del paese che colano nell'acqua */
+          e = Math.floor(x * 70); if (x < 0.36 && h2(e, 3) > 0.72) { v = 0.28 * Math.exp(-(y - YH) * 22) * (0.4 + spark * 3); r += v; g += v * 0.6; b += v * 0.22; }
+          /* la finestra del guardiano */
+          dx = x - 0.813; v = 0.2 * Math.exp(-(dx * dx) / 0.00012) * Math.exp(-(y - YH - 0.03) * 14) * (0.3 + spark * 3) * (y > YH + 0.03 ? 1 : 0); r += v; g += v * 0.6; b += v * 0.2;
+        } else if (k === PIER) {
+          z = 1 / (y - YH + 0.02); xw = (x - VPX) * z;
+          /* le assi: corrono verso il punto di fuga, con le fughe scure e le teste delle tavole */
+          a = xw * 3.1; e = a - Math.floor(a);
+          w = 0.55 + 0.45 * h2(Math.floor(a), 7);
+          v = w * (0.5 + 0.5 * noise(xw * 40, z * 2.5));
+          if (e < 0.07 || e > 0.95) { v *= 0.25; }
+          if (((z * 0.42 + h2(Math.floor(a), 2)) % 1) < 0.03) { v *= 0.4; }
+          /* la luce del lampione sulle assi: cade con la distanza dal piede del palo */
+          dx = (x - 0.2) * ASPECT * (1 + (0.9 - y) * 1.6); dy = (y - 0.83) * 2.3; d = dx * dx + dy * dy;
+          a = 1 / (1 + d * 75);
+          wet = 0.35 + 0.65 * noise(xw * 6, z * 1.1);          /* le pozze */
+          r = v * (0.01 + a * 0.7); g = v * (0.014 + a * 0.43); b = v * (0.022 + a * 0.17);
+          /* il bagnato riflette la lampadina: una striscia lunga sotto il lampione */
+          dx = x - BX + 0.01 * (noise(z * 3, t * 0.4) - 0.5); w = 0.012 + (y - pierTop(x)) * 0.05;
+          glit = Math.exp(-(dx * dx) / (w * w)) * wet * 1.5 * ss(pierTop(x), pierTop(x) + 0.03, y) * Math.exp(-(y - 0.8) * 2.4);
+          r += glit; g += glit * 0.66; b += glit * 0.28;
+          /* e, più debole, il faro quando guarda da questa parte */
+          v = wet * 0.05 * flare * (0.5 + noise(xw * 20, z * 4)); r += v; g += v * 0.9; b += v * 0.7;
+          /* l'ombra di Ada, lunga, che scappa dal lampione */
+          dx = x - (0.385 + (y - 0.985) * -0.55); if (y > 0.93 - 0.0 && Math.abs(dx) < 0.06 && x > 0.385) { r *= 0.35; g *= 0.35; b *= 0.4; }
+          if (x > VPX + 0.0 && y < pierTop(x) + 0.012) { r += 0.02; g += 0.022; b += 0.03; }          /* il filo del bordo */
+        } else if (k === POLE) {
+          dx = x - BX; a = Math.exp(-((y - BY) * (y - BY)) / 0.004);
+          v = 0.02 + 0.5 * a; r = v; g = v * 0.75; b = v * 0.5;
+        } else if (k === BULB) {
+          v = 7; r = v; g = v * 0.82; b = v * 0.5;
+        } else if (k === ADA || k === CASE || k === BITT) {
+          /* controluce: nera, col filo d'ambra dalla parte del lampione */
+          w = 1.4 / COLS; a = k === ADA ? (ada(x - w, y) ? 0 : 1) : (kind[n - 1] !== k ? 1 : 0);
+          if (k === BITT) { a = kind[n - 1] !== k || kind[n - COLS] !== k ? 0.5 : 0; }
+          v = 0.006 + a * (k === ADA ? 0.5 + 0.5 * ss(1, 0.55, y) : 0.4);
+          r = v; g = v * 0.66; b = v * 0.34;
+          if (k === ADA) { e = ada(x + w, y) ? 0 : 0.03 + 0.08 * flare; r += e * 0.8; g += e * 0.9; b += e * 1.2; }      /* dall'altra parte, il freddo del faro */
+        }
+        /* le luci nell'aria: davanti a tutto il lampione, solo dietro il primo piano il faro */
+        if (k < PIER || k === FAR) { r += beamV; g += beamV * 0.88; b += beamV * 0.64; }
+        if (k !== BULB) { a = k === ADA || k === CASE ? 0.25 : 1; r += lampV * a; g += lampV * 0.66 * a; b += lampV * 0.3 * a; }
+        /* la pioggia: fili obliqui, quasi invisibili al buio, accesi dentro le luci */
+        if (P.rain) {
+          col = Math.floor((x * ASPECT + y * 0.16) * COLS * 0.92);
+          if (h2(col, 11) > 0.55) {
+            ph = y * (2.4 + 2 * h2(col, 3)) - t * (2.6 + 1.6 * h2(col, 5)) + h2(col, 9) * 9; ph -= Math.floor(ph);
+            if (ph < 0.16) {
+              rain = (1 - ph / 0.16) * (0.4 + 0.6 * h2(col, 13));
+              v = rain * (0.006 + lampV * 1.6 + (k < PIER ? beamV * 0.8 : flare * 0.03));
+              r += v; g += v * 0.86; b += v * 0.7;
+            }
+          }
+        }
+        /* un po' di vignettatura, come una lente */
+        dx = x - 0.5; dy = y - 0.5; a = 1 - 0.55 * (dx * dx + dy * dy);
+        R[n] = r * a; G[n] = g * a; B[n] = b * a;
+      }
+    }
+  }
+
+  /* ---------- dall'immagine ai caratteri ---------- */
+  var STROKE = [45, 47, 124, 92];   /* - / | \ */
+  function draw(t) {
+    var ramp = RAMPS[P.ramp], nr = ramp.length - 1, d = simg.data, gd = gimg.data, n, i, j, r, g, b, l, m, gx, gy, mag, ang, c, sx, grain, k;
+    /* la pellicola: esposizione, curva, un filo di grana */
+    for (n = 0; n < N; n++) {
+      grain = 1 + (h2(n, Math.floor(t * 12)) - 0.5) * 0.12;
+      r = 1 - Math.exp(-R[n] * 1.5 * grain); g = 1 - Math.exp(-G[n] * 1.5 * grain); b = 1 - Math.exp(-B[n] * 1.5 * grain);
+      r = Math.pow(r, 0.78); g = Math.pow(g, 0.78); b = Math.pow(b, 0.78);
+      R[n] = r; G[n] = g; B[n] = b; L[n] = 0.3 * r + 0.55 * g + 0.15 * b;
+    }
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        n = j * COLS + i; l = L[n]; c = 0;
+        if (l > 0.05) {
+          c = ramp.charCodeAt(Math.min(nr, Math.max(1, Math.round(Math.pow(l, 0.7) * nr))));
+          if (P.edge && i > 0 && j > 0 && i < COLS - 1 && j < ROWS - 1 && l > 0.09 && l < 0.8) {
+            gx = L[n + 1] - L[n - 1] + 0.5 * (L[n + 1 - COLS] - L[n - 1 - COLS] + L[n + 1 + COLS] - L[n - 1 + COLS]);
+            gy = L[n + COLS] - L[n - COLS] + 0.5 * (L[n + COLS - 1] - L[n - COLS - 1] + L[n + COLS + 1] - L[n - COLS + 1]);
+            mag = Math.sqrt(gx * gx + gy * gy);
+            if (mag > 0.2) { ang = Math.atan2(gy, gx / 0.6) + Math.PI / 2; k = Math.round(ang / (Math.PI / 4)); c = STROKE[((k % 4) + 4) % 4]; }
+          }
+        }
+        CH[n] = c;
+        /* il colore del carattere: quello del punto, tirato su perché il segno copre poca superficie */
+        m = Math.max(R[n], G[n], B[n], 0.001); k = Math.min(1 / m, 2.4);
+        d[n * 4] = Math.min(255, R[n] * k * 255); d[n * 4 + 1] = Math.min(255, G[n] * k * 255); d[n * 4 + 2] = Math.min(255, B[n] * k * 255); d[n * 4 + 3] = 255;
+        gd[n * 4] = R[n] * 255; gd[n * 4 + 1] = G[n] * 255; gd[n * 4 + 2] = B[n] * 255; gd[n * 4 + 3] = 255;
+      }
+    }
+    sctx.putImageData(simg, 0, 0); gctx.putImageData(gimg, 0, 0);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#07090d"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingEnabled = true;
+    if (P.under > 0) { ctx.globalAlpha = P.under; ctx.drawImage(glow, 0, 0, cv.width, cv.height); ctx.globalAlpha = 1; }
+    if (P.under < 1) {
+      /* i caratteri in bianco, poi il colore passato attraverso di loro */
+      mctx.globalCompositeOperation = "source-over"; mctx.clearRect(0, 0, mask.width, mask.height);
+      for (j = 0; j < ROWS; j++) {
+        for (i = 0; i < COLS; i++) {
+          c = CH[j * COLS + i]; if (!c) { continue; }
+          sx = amap[c]; if (sx === undefined) { continue; }
+          mctx.drawImage(atlas, sx * cw, 0, cw, ch, i * cw, j * ch, cw, ch);
+        }
+      }
+      mctx.globalCompositeOperation = "source-in"; mctx.imageSmoothingEnabled = false; mctx.drawImage(small, 0, 0, mask.width, mask.height);
+      ctx.drawImage(mask, 0, 0);
+      /* l'alone delle luci, sopra tutto */
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.22; ctx.drawImage(glow, -cw * 2, -ch, cv.width + cw * 4, cv.height + ch * 2);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
+  /* ---------- la versione di prima, per il confronto ---------- */
+  var oldR = null, oldF = null;
+  function drawOld(t) {
+    if (!oldR) { oldR = new Ascii.Renderer(oldCv); oldF = new Ascii.Field(); }
+    oldR.resize(Math.min(document.querySelector(".wrap").clientWidth, 560));
+    oldF.clear(); oldF.cam(); Ascii.scenes.faro(oldF, t, {}); oldR.draw(oldF, t);
+  }
+
+  /* ---------- il ciclo ---------- */
+  var last = 0, cost = 0, t0 = performance.now();
+  function frame() {
+    var now = performance.now(), t = (now - t0) / 1000, a;
+    requestAnimationFrame(frame);
+    if (now - last < 32) { return; }
+    last = now;
+    a = performance.now();
+    if (P.ver === "old") { drawOld(t); } else { shade(t); draw(t); }
+    cost = cost * 0.9 + (performance.now() - a) * 0.1;
+    document.getElementById("fps").textContent = (P.ver === "old" ? "84 × 56" : COLS + " × " + ROWS) + " · " + cost.toFixed(1) + " ms";
+  }
+  function sync() {
+    var bs = document.querySelectorAll("button[data-k]"), i;
+    for (i = 0; i < bs.length; i++) { bs[i].className = String(P[bs[i].getAttribute("data-k")]) === bs[i].getAttribute("data-v") ? "on" : ""; }
+    cv.style.display = P.ver === "old" ? "none" : "block"; oldCv.style.display = P.ver === "old" ? "block" : "none";
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target, k, v;
+    if (!b.getAttribute || !b.getAttribute("data-k")) { return; }
+    k = b.getAttribute("data-k"); v = b.getAttribute("data-v");
+    P[k] = (k === "ver" || k === "ramp" || k === "lamp") ? v : +v;
+    if (k === "cols") { setup(); }
+    sync();
+  });
+  window.addEventListener("resize", setup);
+  setup(); sync(); requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) { document.fonts.ready.then(buildAtlas); }
+  window.__film = { P: P, setup: setup, sync: sync };
+})();
+</script>
+</body>
+</html>

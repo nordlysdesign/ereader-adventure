@@ -72,6 +72,7 @@ var Suono = (function () {
     /* un gettone che scende: tre note di metallo */
     gettone: function () { tone("triangle", 1900, 1700, 0.09, 0.05); tone("triangle", 2500, 2300, 0.09, 0.04, 0.09); click(900, 0.08, 0.06, 0.22); },
     ferro: function () { click(420, 0.18, 0.12); tone("square", 140, 90, 0.2, 0.04); click(1500, 0.05, 0.05, 0.16); },
+    goccia: function () { tone("sine", 1400 + Math.random() * 500, 600, 0.09, 0.03); },
     scatto: function () { click(1100, 0.04, 0.09); click(600, 0.07, 0.07, 0.05); },
     /* la sirena di un piroscafo, lontana */
     sirena: function () { tone("sawtooth", 104, 98, 2.6, 0.035); tone("sine", 156, 150, 2.6, 0.03); },

@@ -7,7 +7,7 @@ Due avventure testuali noir in italiano, pensate per essere giocate nel browser 
 
 Ognuna ha quattro capitoli e cinque finali. Nessuno è pulito.
 
-Ogni storia si gioca in due modi, scelti dall'elenco: **per e-reader** (bianco e nero, fermo, si scrive o si tocca) oppure **per telefono**, con scene fatte di caratteri colorati, filmati e suono, solo a tocchi (`via-libera-ascii.html`, `acqua-cheta-ascii.html`). Via Libera per telefono è completa; di Acqua Cheta, per ora, c'è il primo capitolo. Ogni modo tiene la sua partita.
+Ogni storia si gioca in due modi, scelti dall'elenco: **per e-reader** (bianco e nero, fermo, si scrive o si tocca) oppure **per telefono**, con scene fatte di caratteri colorati, filmati e suono, solo a tocchi (`via-libera-ascii.html`, `acqua-cheta-ascii.html`). Ogni modo tiene la sua partita.
 
 **Si gioca qui:** https://nordlysdesign.github.io/ereader-adventure/ (l'elenco delle storie; ogni storia ha la sua pagina, `via-libera.html` e `acqua-cheta.html`).
 

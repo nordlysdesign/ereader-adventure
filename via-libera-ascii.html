@@ -4730,9 +4730,9 @@ var AsciiStory = (function () {
     "Locanda «Al Fanale»": function (ch) { return ch <= 2 ? "bar" : "barVuoto"; },
     "Camera 7": function (ch) { return night(ch) ? "camera" : "cameraGiorno"; },
     "Polizia portuale": function () { return "caserma"; },
-    "Sentiero del faro": function (ch) { return night(ch) ? "strada" : "stradaGiorno"; },
+    "Sentiero del faro": function (ch) { return night(ch) ? (ch === 4 ? ["strada", { sereno: true }] : "strada") : "stradaGiorno"; },
     "Casa del guardiano": function () { return "casa"; },
-    "Ai piedi del faro": function (ch) { return night(ch) ? "torre" : "torreGiorno"; },
+    "Ai piedi del faro": function (ch) { return night(ch) ? (ch === 4 ? ["torre", { sereno: true }] : "torre") : "torreGiorno"; },
     "Sala della lanterna": function (ch) { return ch === 4 ? "lente4" : "lente"; },
     "Cala del Morto": function () { return "cala"; }
   };
@@ -4847,6 +4847,7 @@ var Suono = (function () {
     /* un gettone che scende: tre note di metallo */
     gettone: function () { tone("triangle", 1900, 1700, 0.09, 0.05); tone("triangle", 2500, 2300, 0.09, 0.04, 0.09); click(900, 0.08, 0.06, 0.22); },
     ferro: function () { click(420, 0.18, 0.12); tone("square", 140, 90, 0.2, 0.04); click(1500, 0.05, 0.05, 0.16); },
+    goccia: function () { tone("sine", 1400 + Math.random() * 500, 600, 0.09, 0.03); },
     scatto: function () { click(1100, 0.04, 0.09); click(600, 0.07, 0.07, 0.05); },
     /* la sirena di un piroscafo, lontana */
     sirena: function () { tone("sawtooth", 104, 98, 2.6, 0.035); tone("sine", 156, 150, 2.6, 0.03); },
@@ -4893,14 +4894,15 @@ var Suono = (function () {
   var R = new Ascii.Renderer(cv), F = new Ascii.Field(), ov = new Ascii.Field(), S = AsciiStory, SC = Ascii.scenes;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var DIR_LABEL = { nord: "NORD", sud: "SUD", est: "EST", ovest: "OVEST", su: "SU", giu: "GIÙ" };
-  var scene = "", sceneAt = 0, overlay = null, film = null, typing = null, over = false;
+  var scene = "", sceneSt = {}, sceneAt = 0, overlay = null, film = null, typing = null, over = false;
 
   function now() { return performance.now() / 1000; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text) { e.appendChild(document.createTextNode(text)); } return e; }
 
   /* ---------- la scena ---------- */
-  function roomScene() { var s = PC.status(); return S.scene(s.room, s.ch); }
-  function setScene(id) { if (id !== scene && SC[id]) { scene = id; sceneAt = now(); } }
+  /* la scena della stanza: la storia dà un id, oppure [id, stato] */
+  function roomScene() { var s = PC.status(), r = S.scene(s.room, s.ch); return typeof r === "string" ? [r, {}] : r; }
+  function setScene(r) { sceneSt = r[1] || {}; if (r[0] !== scene && SC[r[0]]) { scene = r[0]; sceneAt = now(); } }
   function plain(str) { return String(str).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[«»]/g, '"').replace(/[^\x20-\x7e]/g, "").toUpperCase(); }
   /* sopra la scena: la mappa, un momento (un'altra scena, per un turno), oppure un reperto,
      cioè la tavoletta dell'e-reader tradotta in caratteri */
@@ -4948,7 +4950,7 @@ var Suono = (function () {
       paint(overlay.scene, reduce ? 3 : t, {});
       k = 1 - (t - overlay.at) / 0.5; if (k > 0) { scramble(k, t); }
     } else {
-      paint(scene, reduce ? 3 : t, {});
+      paint(scene, reduce ? 3 : t, sceneSt);
       k = 1 - (t - sceneAt) / 0.5; if (k > 0) { scramble(k, t); }
       if (overlay) {
         F.dim(0, 0, 84, 56, 0.35);
@@ -5065,7 +5067,7 @@ var Suono = (function () {
       else if (b.t === "chapter") { e = el("div", "chapter"); e.appendChild(el("span", "", b.n)); e.appendChild(el("h2", "", b.s)); box.appendChild(e); }
       else if (b.t === "end") { box.appendChild(el("p", "end", b.s)); }
       else if (b.t === "img") {
-        if (b.id === home || shown) { continue; }
+        if (b.id === home[0] || shown) { continue; }
         if (SC[b.id]) { setOverlay(b.id); shown = true; box.appendChild(el("p", "tag", b.cap)); }
         else if (/^o_/.test(b.id)) { setOverlay(b.id, null, b.cap); shown = true; box.appendChild(el("p", "tag", "Reperto · " + b.cap)); }
       }
@@ -5189,7 +5191,7 @@ var Suono = (function () {
   var fromNew = window.location.hash === "#nuova";
   if (fromNew) { try { window.location.hash = ""; } catch (e) { /* resta */ } }
   /* dietro il titolo: la scena dove la partita è rimasta, o la prima */
-  try { PC.start(false); scene = roomScene(); } catch (e) { scene = ""; }
+  try { PC.start(false); setScene(roomScene()); } catch (e) { scene = ""; }
   fit();
   requestAnimationFrame(frame);
   $("start-btn").addEventListener("click", function () {

@@ -51,9 +51,9 @@ var AsciiStory = (function () {
     "Locanda «Al Fanale»": function (ch) { return ch <= 2 ? "bar" : "barVuoto"; },
     "Camera 7": function (ch) { return night(ch) ? "camera" : "cameraGiorno"; },
     "Polizia portuale": function () { return "caserma"; },
-    "Sentiero del faro": function (ch) { return night(ch) ? "strada" : "stradaGiorno"; },
+    "Sentiero del faro": function (ch) { return night(ch) ? (ch === 4 ? ["strada", { sereno: true }] : "strada") : "stradaGiorno"; },
     "Casa del guardiano": function () { return "casa"; },
-    "Ai piedi del faro": function (ch) { return night(ch) ? "torre" : "torreGiorno"; },
+    "Ai piedi del faro": function (ch) { return night(ch) ? (ch === 4 ? ["torre", { sereno: true }] : "torre") : "torreGiorno"; },
     "Sala della lanterna": function (ch) { return ch === 4 ? "lente4" : "lente"; },
     "Cala del Morto": function () { return "cala"; }
   };
