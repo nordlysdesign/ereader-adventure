@@ -171,7 +171,7 @@ STORIES = [
                     sub='per telefono', intro='Tutta la storia, in un altro stile: scene fatte di caratteri, filmati, suono. Si gioca a tocchi.'),
          blurb='Il guardiano di Punta Cieca è stato ripescato sotto il molo, e qualcuno vuole il quaderno che teneva. Un faro, quattro segnali, una mezzanotte.'),
     dict(slug='acqua-cheta', title='Acqua Cheta', key='acquacheta', code=2, cover='lagoGiorno', where='Val Sorda, febbraio 1957',
-         ascii=dict(scenes='scene-acqua*.js', storia='storia-acqua.js', pix=['pix-oggetti.js'], nota='tutta la storia',
+         ascii=dict(scenes='scene-acqua*.js', film='film-acqua-*.js', storia='storia-acqua.js', pix=['pix-oggetti.js'], nota='tutta la storia',
                     sub='per telefono', intro='Tutta la storia, in un altro stile: scene fatte di caratteri, filmati, suono. Si gioca a tocchi.'),
          blurb='Il geologo della diga è caduto dal coronamento, e la Compagnia vuole che sia un suicidio. Un lago che sale, una montagna che si muove, una telefonata sola.'),
 ]

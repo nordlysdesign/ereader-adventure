@@ -10,7 +10,9 @@ if (args.indexOf('--sagome') >= 0) { old = true; args.splice(args.indexOf('--sag
 if (args[0] === '--png') { png = args[1]; args = args.slice(2); }
 var all = fs.readdirSync(dir).sort();
 var files = ['render.js', 'kit.js'].concat(all.filter(function (f) { return /^scene-.*\.js$/.test(f); })).concat(['film.js']).concat(all.filter(function (f) { return /^film-.*\.js$/.test(f); }));
-var code = fs.readFileSync(path.join(src, 'gfx.js'), 'utf8') + '\n' + fs.readFileSync(path.join(src, 'via-libera', 'pix.js'), 'utf8') + '\n' + files.map(function (f) { return fs.readFileSync(path.join(dir, f), 'utf8'); }).join('\n');
+// i reperti: --acqua per prenderli da Acqua Cheta invece che da Via Libera
+var acqua = args.indexOf('--acqua') >= 0; if (acqua) { args.splice(args.indexOf('--acqua'), 1); }
+var code = fs.readFileSync(path.join(src, 'gfx.js'), 'utf8') + '\n' + (acqua ? fs.readFileSync(path.join(src, 'acqua-cheta', 'pix-oggetti.js'), 'utf8') : fs.readFileSync(path.join(src, 'via-libera', 'pix.js'), 'utf8')) + '\n' + files.map(function (f) { return fs.readFileSync(path.join(dir, f), 'utf8'); }).join('\n');
 function parse(s) { var p = s.split(':'); return { id: p[0], t: +(p[1] || 3), st: p.length > 2 ? JSON.parse(p.slice(2).join(':')) : {} }; }
 // lo stesso codice gira in Node (terminale) e nella pagina (PNG)
 var PAINT = 'function isFilm(q){return !OLD && (Film.scenes[q.id] || /^o_/.test(q.id));}\n' +
