@@ -294,6 +294,7 @@ ASCII_HTML = r"""<!DOCTYPE html>
     </div>
     <div class="prefs off" id="prefs">
       <div class="sw"><span>Suono</span><button type="button" class="chip" id="snd-on">Sì</button><button type="button" class="chip" id="snd-off">No</button></div>
+      <div class="sw"><span>Musica</span><button type="button" class="chip" id="mus-on">Sì</button><button type="button" class="chip" id="mus-off">No</button></div>
       <div class="sw"><span>Testo</span><button type="button" class="chip" id="size-1" aria-label="Testo normale">A</button><button type="button" class="chip" id="size-2" aria-label="Testo grande">A+</button><button type="button" class="chip" id="size-3" aria-label="Testo molto grande">A++</button></div>
       <div class="sw"><span>Ricomincia</span><button type="button" class="chip" id="m-cap">Capitolo</button><button type="button" class="chip" id="m-capo">Da capo</button></div>
       <div class="sw"><span>Storie</span><button type="button" class="chip" data-cmd="storie">Cambia storia</button><button type="button" class="chip" data-cmd="prologo">Prologo</button></div>
@@ -320,7 +321,7 @@ ASCII_HTML = r"""<!DOCTYPE html>
   <div class="veil" id="title">
     <h1>%(title)s</h1>
     <div class="sub">%(sub)s</div>
-    <p>%(intro)s Con il suono è meglio.</p>
+    <p>%(intro)s Con il suono e la musica è meglio.</p>
     <button type="button" class="chip main" id="start-btn">COMINCIA</button>
     <a class="chip" href="index.html">TORNA ALLE STORIE</a>
   </div>
