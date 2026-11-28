@@ -1,15 +1,16 @@
 /* ==================================================================
-   PER TELEFONO: l'interfaccia. Si gioca solo a tocchi.
-   La scena sta in alto e non si ferma mai; il testo si scrive sotto;
-   una parola accesa, toccata, apre il foglio delle azioni. I comandi
-   che partono sono gli stessi di sempre: il motore non sa di essere
-   su un telefono. Quello che cambia da una storia all'altra (scene,
+   PER TELEFONO: l'interfaccia. Si gioca come sull'e-reader: scrivendo
+   nella riga di comando, oppure toccando un'azione e poi una parola
+   sottolineata (una parola da sola si esamina). COMANDI apre il
+   cassetto: SCHEDA, MAPPA, SALVA, INDIZIO, ?, Aa, la rotta, le azioni,
+   le cose che hai con te, e si richiude dopo ogni comando.
+   La scena sta in alto e non si ferma mai; il testo si scrive sotto. Quello che cambia da una storia all'altra (scene,
    filmati, suoni) sta in AsciiStory.
    ================================================================== */
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
-  var app = $("app"), cv = $("cv"), log = $("log"), cap = $("caption"), roomEl = $("room"), sheet = $("sheet"), menu = $("menu");
+  var app = $("app"), cv = $("cv"), log = $("log"), cap = $("caption"), roomEl = $("room"), drawer = $("drawer"), drawerBtn = $("drawer-btn"), input = $("cmd-input"), pending = null;
   var R = new Ascii.Renderer(cv), F = new Ascii.Field(), ov = new Ascii.Field(), S = AsciiStory, SC = Ascii.scenes;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var DIR_LABEL = { nord: "NORD", sud: "SUD", est: "EST", ovest: "OVEST", su: "SU", giu: "GIÙ" };
@@ -146,9 +147,9 @@
 
   /* ---------- i filmati ---------- */
   function playFilm(def, done) {
-    finishTyping(); closeSheet();
+    finishTyping(); setDrawer(false);
     film = { def: def, i: -1, at: now(), stepAt: now(), sceneAt: now(), cued: [], done: done, typed: false };
-    app.className = "app film";
+    app.className = "app film t" + prefs.size;
     if (def.loop) { Suono.loop(def.loop, true); }
     nextStep();
   }
@@ -170,7 +171,7 @@
     var d = film.done;
     if (film.def.loop) { Suono.loop(film.def.loop, false); }
     film.done = null; finishTyping(); film = null; sceneAt = now();
-    app.className = "app";
+    app.className = "app t" + prefs.size;
     while (cap.firstChild) { cap.removeChild(cap.firstChild); }
     if (d) { d(); }
   }
@@ -229,7 +230,7 @@
   }
 
   /* dove la storia, in questo stile, si ferma prima della fine: la prova si chiude */
-  function endTrial() { over = true; closeSheet(); $("end").className = "veil full"; }
+  function endTrial() { over = true; setDrawer(false); $("end").className = "veil full"; }
   /* la prima tavola del turno che ha un suo filmato */
   function findFilm(blocks) {
     var i, f;
@@ -242,7 +243,7 @@
     var blocks, i, j, f, rest;
     if (over || film) { return; }
     Suono.init(); Suono.play("tocco");
-    finishTyping(); closeSheet(); closeMenu();
+    finishTyping(); setPending(null); setDrawer(false);
     blocks = PC.exec(cmd);
     if (!blocks.length) { return; }
     if (blocks[0].t === "restart") { begin(true); return; }
@@ -262,39 +263,84 @@
     renderBlocks(blocks, cmd);
   }
 
-  /* ---------- il foglio delle azioni ---------- */
-  var VERBI = [["ESAMINA", "esamina"], ["PRENDI", "prendi"], ["APRI", "apri"], ["USA", "usa"], ["PARLA", "parla"], ["MOSTRA", "mostra"]];
-  function openSheet(word) {
-    var grid = $("sheet-grid"), i, b;
-    $("sheet-word").textContent = word;
-    while (grid.firstChild) { grid.removeChild(grid.firstChild); }
-    for (i = 0; i < VERBI.length; i++) { b = el("button", "chip big", VERBI[i][0]); b.setAttribute("data-cmd", VERBI[i][1] + " " + word); grid.appendChild(b); }
-    sheet.className = "sheet";
-    Suono.play("tocco");
+  /* ---------- i comandi: la riga, il cassetto, le azioni ---------- */
+  function setDrawer(open) {
+    drawer.className = open ? "drawer" : "drawer off";
+    if (open) { if (app.className.indexOf(" open") < 0) { app.className += " open"; } } else { app.className = app.className.replace(/ open/g, ""); }
+    fit();
+    drawerBtn.textContent = open ? "CHIUDI" : "COMANDI";
+    drawerBtn.className = open ? "chip on" : "chip";
+    drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) {
+      $("prefs").className = "prefs off"; $("prefs-btn").className = "chip"; disarm();
+      /* il testo era nascosto dal cassetto: si torna all'ultimo turno */
+      if (log.lastChild) { log.scrollTop = Math.max(0, log.lastChild.offsetTop - log.offsetTop - 4); }
+    }
   }
-  function closeSheet() { sheet.className = "sheet off"; }
-  function closeMenu() { menu.className = "sheet off"; }
+  /* un'azione toccata aspetta la parola: la riga di comando la mostra */
+  function setPending(verb) {
+    var bs = $("verbs").getElementsByTagName("button"), i;
+    pending = verb;
+    for (i = 0; i < bs.length; i++) { bs[i].className = bs[i].getAttribute("data-verb") === verb ? "chip on" : "chip"; }
+    input.value = verb ? verb + " " : "";
+    input.placeholder = verb ? "tocca una parola sottolineata" : "scrivi un comando";
+  }
+  function tapWord(w) {
+    if (PC.isDir(w)) { run(w); }
+    else if (pending) { run(pending + " " + w); }
+    else { run("esamina " + w); }
+  }
+  drawerBtn.addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); setDrawer(drawer.className.indexOf("off") >= 0); });
+  $("cmd-form").addEventListener("submit", function (ev) {
+    var c = input.value.replace(/^\s+|\s+$/g, "");
+    ev.preventDefault();
+    if (c) { run(c); }
+    input.value = "";
+  });
   app.addEventListener("click", function (ev) {
-    var t = ev.target, cmd, kw;
+    var t = ev.target, cmd, kw, verb;
     if (!t || !t.getAttribute) { return; }
-    cmd = t.getAttribute("data-run") || t.getAttribute("data-cmd"); kw = t.getAttribute("data-kw");
+    cmd = t.getAttribute("data-run") || t.getAttribute("data-cmd"); kw = t.getAttribute("data-kw"); verb = t.getAttribute("data-verb");
     if (cmd) { run(cmd); }
-    else if (kw) { finishTyping(); if (PC.isDir(kw)) { run(kw); } else { openSheet(kw); } }
-    else if (t === sheet || t === menu) { closeSheet(); closeMenu(); }
+    else if (kw) { finishTyping(); tapWord(kw); }
+    else if (verb) {
+      /* scelta l'azione, il cassetto si chiude: la riga mostra «usa …» e si tocca la parola nel testo */
+      Suono.init(); Suono.play("tocco"); setPending(pending === verb ? null : verb); setDrawer(false);
+    }
     else if (t.id === "log" || (t.parentNode && t.parentNode.className && String(t.parentNode.className).indexOf("turn") === 0)) { finishTyping(); }
   });
-  $("menu-btn").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); closeSheet(); menu.className = menu.className === "sheet" ? "sheet off" : "sheet"; syncSound(); });
-  function syncSound() { $("m-suono").textContent = Suono.isOn() ? "SUONO: SÌ" : "SUONO: NO"; }
-  $("m-suono").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setOn(!Suono.isOn()); syncSound(); });
-  /* ricominciare: due tocchi */
-  function arm(id, label, cmd) {
-    $(id).addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (this.getAttribute("data-armed")) { this.removeAttribute("data-armed"); this.textContent = label; closeMenu(); run(cmd); return; }
-      this.setAttribute("data-armed", "1"); this.textContent = "SICURO? TOCCA ANCORA";
-    });
+
+  /* ---------- Aa: suono, testo, ricomincia, storie ---------- */
+  var prefs = { size: 1 };
+  try { var pp = JSON.parse(localStorage.getItem("ascii.prefs") || "null"); if (pp && (pp.size === 2 || pp.size === 3)) { prefs.size = pp.size; } } catch (e) { /* predefinite */ }
+  function syncPrefs() {
+    var i;
+    app.className = (film ? "app film" : "app") + " t" + prefs.size + (drawer.className === "drawer" ? " open" : "");
+    for (i = 1; i <= 3; i++) { $("size-" + i).setAttribute("aria-pressed", prefs.size === i ? "true" : "false"); }
+    $("snd-on").setAttribute("aria-pressed", Suono.isOn() ? "true" : "false"); $("snd-off").setAttribute("aria-pressed", Suono.isOn() ? "false" : "true");
   }
-  arm("m-capo", "DA CAPO", "ricomincia"); arm("m-cap", "RIFAI IL CAPITOLO", "ricomincia capitolo");
+  function setSize(n) { prefs.size = n; try { localStorage.setItem("ascii.prefs", JSON.stringify(prefs)); } catch (e) { /* non indispensabile */ } syncPrefs(); }
+  $("prefs-btn").addEventListener("click", function (ev) {
+    var box = $("prefs"), open = box.className.indexOf("off") >= 0;
+    ev.stopPropagation(); disarm();
+    box.className = open ? "prefs" : "prefs off"; this.className = open ? "chip on" : "chip"; this.setAttribute("aria-expanded", open ? "true" : "false");
+    syncPrefs();
+  });
+  $("snd-on").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setOn(true); syncPrefs(); });
+  $("snd-off").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.setOn(false); syncPrefs(); });
+  $("size-1").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(1); });
+  $("size-2").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(2); });
+  $("size-3").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(3); });
+  /* ricominciare: due tocchi, perché si perde la partita */
+  var ARM = [["m-cap", "Capitolo", "ricomincia capitolo"], ["m-capo", "Da capo", "ricomincia"]];
+  function disarm() { for (var i = 0; i < ARM.length; i++) { var b = $(ARM[i][0]); b.removeAttribute("data-armed"); b.textContent = ARM[i][1]; b.className = "chip"; } }
+  ARM.forEach(function (a) {
+    $(a[0]).addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (this.getAttribute("data-armed")) { disarm(); setDrawer(false); run(a[2]); return; }
+      disarm(); this.setAttribute("data-armed", "1"); this.textContent = "Sicuro? Tocca ancora"; this.className = "chip on";
+    });
+  });
   $("end-again").addEventListener("click", function () { $("end").className = "veil full off"; begin(true); });
 
   /* ---------- si comincia ---------- */
@@ -318,6 +364,7 @@
   if (fromNew) { try { window.location.hash = ""; } catch (e) { /* resta */ } }
   /* dietro il titolo: la scena dove la partita è rimasta, o la prima */
   try { PC.start(false); setScene(roomScene()); } catch (e) { scene = ""; }
+  syncPrefs();
   fit();
   requestAnimationFrame(frame);
   $("start-btn").addEventListener("click", function () {

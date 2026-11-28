@@ -17,7 +17,7 @@ button { font: inherit; }
 #caption, #skip { display: none; }
 .film #stage { flex: 1 1 auto; height: auto; border-bottom: 0; }
 .film #cv, .film #cvf { top: 0; transform: none; }
-.film #room, .film #log, .film #bar { display: none; }
+.film #room, .film #log, .film #drawer, .film .cmd { display: none; }
 .film #skip { display: block; position: absolute; right: 10px; top: 10px; background: rgba(10, 12, 17, 0.7); }
 .film #caption { display: block; position: absolute; left: 0; right: 0; bottom: 0; min-height: 36%; padding: 34px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(10, 12, 17, 0), #0a0c11 26%); }
 #caption p { margin: 0; font-family: 'Old Standard TT', Georgia, serif; font-size: 19px; line-height: 1.42; color: #efe8d6; }
@@ -40,20 +40,31 @@ button { font: inherit; }
 dl.rows { margin: 0 0 10px; font-size: 13.5px; }
 dl.rows dt { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #7f8c9b; margin-top: 6px; }
 dl.rows dd { margin: 0; }
-#bar { flex: 0 0 auto; border-top: 1px solid #232b37; background: #0d1016; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
-.row { display: flex; gap: 6px; overflow-x: auto; align-items: center; padding: 3px 0; scrollbar-width: none; }
-.row::-webkit-scrollbar { display: none; }
-#bag { flex: 1 1 auto; min-width: 0; }
+/* in basso, come sull'e-reader: la riga di comando, e il cassetto che si apre con COMANDI */
+/* con il cassetto aperto la scena si abbassa, così la riga di comando resta in vista */
+.app.open #stage { height: 22vh; }
+.app.open #log { display: none; }
+.drawer { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid #232b37; background: #0d1016; padding: 6px 10px 6px; }
+.drawer.off, .prefs.off { display: none; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 0; }
+.lab { display: block; margin: 6px 0 0; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #5f6b7a; }
+.prefs { margin: 6px 0 4px; padding: 8px 8px 4px; border: 1px solid #232b37; }
+.sw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.sw span { flex: 0 0 88px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #7f8c9b; }
+.chip.on, .chip[aria-pressed="true"] { background: #f5a742; border-color: #f5a742; color: #0a0c11; }
+.cmd { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin: 0; border-top: 1px solid #232b37; background: #0d1016; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.cmd label { color: #f5a742; font-weight: 600; }
+.cmd input { flex: 1 1 auto; min-width: 0; font: 400 16px 'IBM Plex Mono', Menlo, monospace; color: #efe8d6; background: transparent; border: 0; border-bottom: 1px solid #3a4656; border-radius: 0; padding: 8px 2px; outline: none; }
+.cmd input:focus { border-bottom-color: #f5a742; }
+.cmd input::placeholder { color: #5f6b7a; }
+.app.t2 #log { font-size: 17px; } .app.t2 #log .note { font-size: 15px; }
+.app.t3 #log { font-size: 19.5px; } .app.t3 #log .note { font-size: 17px; }
 .chip { flex: 0 0 auto; font: 600 12.5px/1 'IBM Plex Mono', Menlo, monospace; color: #c9d3de; background: transparent; border: 1px solid #3a4656; border-radius: 3px; padding: 0 11px; min-height: 40px; white-space: nowrap; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .chip.dir { border-color: #6388bd; color: #b9c9db; }
 .chip.item { border-style: dashed; font-weight: 400; }
 .chip.big { min-height: 52px; font-size: 13.5px; border-color: #f5a742; color: #f5a742; white-space: normal; text-align: center; }
 .chip.main { background: #f5a742; border-color: #f5a742; color: #0a0c11; min-height: 52px; font-size: 14px; padding: 0 22px; }
-.sheet { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(5, 6, 9, 0.62); }
-.sheet.off, .veil.off { display: none; }
-.pane { background: #10141b; border-top: 1px solid #f5a742; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
-.pane h3 { margin: 0 0 10px; font: italic 400 23px 'Old Standard TT', Georgia, serif; color: #fff3dc; }
-.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.veil.off { display: none; }
 .veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 26px calc(9vh + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(rgba(10, 12, 17, 0.05), rgba(10, 12, 17, 0.96) 52%); }
 .veil.full { background: rgba(10, 12, 17, 0.94); justify-content: center; padding-bottom: 0; }
 .veil h1 { font: 400 34px/1.1 'Old Standard TT', Georgia, serif; letter-spacing: 6px; text-transform: uppercase; color: #fff3dc; margin: 0; }
@@ -66,21 +77,40 @@ dl.rows dd { margin: 0; }
 <div class="app" id="app">
   <div id="stage"><canvas id="cv" role="img" aria-label="La scena, disegnata a caratteri"></canvas><canvas id="cvf" role="img" aria-label="La scena, disegnata a caratteri" style="display:none"></canvas><div id="room"></div><button type="button" class="chip" id="skip">SALTA ›</button><div id="caption" aria-live="polite"></div></div>
   <div id="log" aria-live="polite"></div>
-  <div id="bar">
+  <div class="drawer off" id="drawer">
+    <div class="row refs">
+      <button type="button" class="chip" data-cmd="scheda">SCHEDA</button>
+      <button type="button" class="chip" data-cmd="mappa">MAPPA</button>
+      <button type="button" class="chip" data-cmd="salva">SALVA</button>
+      <button type="button" class="chip" data-cmd="indizio">INDIZIO</button>
+      <button type="button" class="chip" data-cmd="aiuto" aria-label="Aiuto">?</button>
+      <button type="button" class="chip" id="prefs-btn" aria-expanded="false" aria-controls="prefs">Aa</button>
+    </div>
+    <div class="prefs off" id="prefs">
+      <div class="sw"><span>Suono</span><button type="button" class="chip" id="snd-on">Sì</button><button type="button" class="chip" id="snd-off">No</button></div>
+      <div class="sw"><span>Testo</span><button type="button" class="chip" id="size-1" aria-label="Testo normale">A</button><button type="button" class="chip" id="size-2" aria-label="Testo grande">A+</button><button type="button" class="chip" id="size-3" aria-label="Testo molto grande">A++</button></div>
+      <div class="sw"><span>Ricomincia</span><button type="button" class="chip" id="m-cap">Capitolo</button><button type="button" class="chip" id="m-capo">Da capo</button></div>
+      <div class="sw"><span>Storie</span><button type="button" class="chip" data-cmd="storie">Cambia storia</button><button type="button" class="chip" data-cmd="prologo">Prologo</button></div>
+    </div>
+    <span class="lab">Rotta</span>
     <div class="row" id="dirs"></div>
-    <div class="row"><div class="row" id="bag"></div><button type="button" class="chip" id="menu-btn" aria-label="Menu">≡ MENU</button></div>
+    <span class="lab">Azioni</span>
+    <div class="row" id="verbs">
+      <button type="button" class="chip" data-verb="esamina">ESAMINA</button>
+      <button type="button" class="chip" data-verb="prendi">PRENDI</button>
+      <button type="button" class="chip" data-verb="apri">APRI</button>
+      <button type="button" class="chip" data-verb="usa">USA</button>
+      <button type="button" class="chip" data-verb="dai">DAI</button>
+      <button type="button" class="chip" data-verb="parla">PARLA</button>
+    </div>
+    <span class="lab">Con te</span>
+    <div class="row" id="bag"></div>
   </div>
-  <div class="sheet off" id="sheet"><div class="pane"><h3 id="sheet-word"></h3><div class="grid" id="sheet-grid"></div></div></div>
-  <div class="sheet off" id="menu"><div class="pane"><div class="grid">
-    <button type="button" class="chip big" data-cmd="scheda">SCHEDA</button>
-    <button type="button" class="chip big" data-cmd="mappa">MAPPA</button>
-    <button type="button" class="chip big" data-cmd="indizio">INDIZIO</button>
-    <button type="button" class="chip big" data-cmd="prologo">PROLOGO</button>
-    <button type="button" class="chip big" id="m-suono">SUONO: SÌ</button>
-    <button type="button" class="chip big" data-cmd="storie">STORIE</button>
-    <button type="button" class="chip big" id="m-cap" style="grid-column: 1 / 3">RIFAI IL CAPITOLO</button>
-    <button type="button" class="chip big" id="m-capo">DA CAPO</button>
-  </div></div></div>
+  <form class="cmd" id="cmd-form" autocomplete="off">
+    <label for="cmd-input">&gt;</label>
+    <input id="cmd-input" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="scrivi un comando">
+    <button type="button" class="chip" id="drawer-btn" aria-expanded="false" aria-controls="drawer">COMANDI</button>
+  </form>
   <div class="veil" id="title">
     <h1>Acqua Cheta</h1>
     <div class="sub">per telefono</div>
@@ -5088,17 +5118,18 @@ var Suono = (function () {
 })();
 
 /* ==================================================================
-   PER TELEFONO: l'interfaccia. Si gioca solo a tocchi.
-   La scena sta in alto e non si ferma mai; il testo si scrive sotto;
-   una parola accesa, toccata, apre il foglio delle azioni. I comandi
-   che partono sono gli stessi di sempre: il motore non sa di essere
-   su un telefono. Quello che cambia da una storia all'altra (scene,
+   PER TELEFONO: l'interfaccia. Si gioca come sull'e-reader: scrivendo
+   nella riga di comando, oppure toccando un'azione e poi una parola
+   sottolineata (una parola da sola si esamina). COMANDI apre il
+   cassetto: SCHEDA, MAPPA, SALVA, INDIZIO, ?, Aa, la rotta, le azioni,
+   le cose che hai con te, e si richiude dopo ogni comando.
+   La scena sta in alto e non si ferma mai; il testo si scrive sotto. Quello che cambia da una storia all'altra (scene,
    filmati, suoni) sta in AsciiStory.
    ================================================================== */
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
-  var app = $("app"), cv = $("cv"), log = $("log"), cap = $("caption"), roomEl = $("room"), sheet = $("sheet"), menu = $("menu");
+  var app = $("app"), cv = $("cv"), log = $("log"), cap = $("caption"), roomEl = $("room"), drawer = $("drawer"), drawerBtn = $("drawer-btn"), input = $("cmd-input"), pending = null;
   var R = new Ascii.Renderer(cv), F = new Ascii.Field(), ov = new Ascii.Field(), S = AsciiStory, SC = Ascii.scenes;
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var DIR_LABEL = { nord: "NORD", sud: "SUD", est: "EST", ovest: "OVEST", su: "SU", giu: "GIÙ" };
@@ -5235,9 +5266,9 @@ var Suono = (function () {
 
   /* ---------- i filmati ---------- */
   function playFilm(def, done) {
-    finishTyping(); closeSheet();
+    finishTyping(); setDrawer(false);
     film = { def: def, i: -1, at: now(), stepAt: now(), sceneAt: now(), cued: [], done: done, typed: false };
-    app.className = "app film";
+    app.className = "app film t" + prefs.size;
     if (def.loop) { Suono.loop(def.loop, true); }
     nextStep();
   }
@@ -5259,7 +5290,7 @@ var Suono = (function () {
     var d = film.done;
     if (film.def.loop) { Suono.loop(film.def.loop, false); }
     film.done = null; finishTyping(); film = null; sceneAt = now();
-    app.className = "app";
+    app.className = "app t" + prefs.size;
     while (cap.firstChild) { cap.removeChild(cap.firstChild); }
     if (d) { d(); }
   }
@@ -5318,7 +5349,7 @@ var Suono = (function () {
   }
 
   /* dove la storia, in questo stile, si ferma prima della fine: la prova si chiude */
-  function endTrial() { over = true; closeSheet(); $("end").className = "veil full"; }
+  function endTrial() { over = true; setDrawer(false); $("end").className = "veil full"; }
   /* la prima tavola del turno che ha un suo filmato */
   function findFilm(blocks) {
     var i, f;
@@ -5331,7 +5362,7 @@ var Suono = (function () {
     var blocks, i, j, f, rest;
     if (over || film) { return; }
     Suono.init(); Suono.play("tocco");
-    finishTyping(); closeSheet(); closeMenu();
+    finishTyping(); setPending(null); setDrawer(false);
     blocks = PC.exec(cmd);
     if (!blocks.length) { return; }
     if (blocks[0].t === "restart") { begin(true); return; }
@@ -5351,39 +5382,84 @@ var Suono = (function () {
     renderBlocks(blocks, cmd);
   }
 
-  /* ---------- il foglio delle azioni ---------- */
-  var VERBI = [["ESAMINA", "esamina"], ["PRENDI", "prendi"], ["APRI", "apri"], ["USA", "usa"], ["PARLA", "parla"], ["MOSTRA", "mostra"]];
-  function openSheet(word) {
-    var grid = $("sheet-grid"), i, b;
-    $("sheet-word").textContent = word;
-    while (grid.firstChild) { grid.removeChild(grid.firstChild); }
-    for (i = 0; i < VERBI.length; i++) { b = el("button", "chip big", VERBI[i][0]); b.setAttribute("data-cmd", VERBI[i][1] + " " + word); grid.appendChild(b); }
-    sheet.className = "sheet";
-    Suono.play("tocco");
+  /* ---------- i comandi: la riga, il cassetto, le azioni ---------- */
+  function setDrawer(open) {
+    drawer.className = open ? "drawer" : "drawer off";
+    if (open) { if (app.className.indexOf(" open") < 0) { app.className += " open"; } } else { app.className = app.className.replace(/ open/g, ""); }
+    fit();
+    drawerBtn.textContent = open ? "CHIUDI" : "COMANDI";
+    drawerBtn.className = open ? "chip on" : "chip";
+    drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) {
+      $("prefs").className = "prefs off"; $("prefs-btn").className = "chip"; disarm();
+      /* il testo era nascosto dal cassetto: si torna all'ultimo turno */
+      if (log.lastChild) { log.scrollTop = Math.max(0, log.lastChild.offsetTop - log.offsetTop - 4); }
+    }
   }
-  function closeSheet() { sheet.className = "sheet off"; }
-  function closeMenu() { menu.className = "sheet off"; }
+  /* un'azione toccata aspetta la parola: la riga di comando la mostra */
+  function setPending(verb) {
+    var bs = $("verbs").getElementsByTagName("button"), i;
+    pending = verb;
+    for (i = 0; i < bs.length; i++) { bs[i].className = bs[i].getAttribute("data-verb") === verb ? "chip on" : "chip"; }
+    input.value = verb ? verb + " " : "";
+    input.placeholder = verb ? "tocca una parola sottolineata" : "scrivi un comando";
+  }
+  function tapWord(w) {
+    if (PC.isDir(w)) { run(w); }
+    else if (pending) { run(pending + " " + w); }
+    else { run("esamina " + w); }
+  }
+  drawerBtn.addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); setDrawer(drawer.className.indexOf("off") >= 0); });
+  $("cmd-form").addEventListener("submit", function (ev) {
+    var c = input.value.replace(/^\s+|\s+$/g, "");
+    ev.preventDefault();
+    if (c) { run(c); }
+    input.value = "";
+  });
   app.addEventListener("click", function (ev) {
-    var t = ev.target, cmd, kw;
+    var t = ev.target, cmd, kw, verb;
     if (!t || !t.getAttribute) { return; }
-    cmd = t.getAttribute("data-run") || t.getAttribute("data-cmd"); kw = t.getAttribute("data-kw");
+    cmd = t.getAttribute("data-run") || t.getAttribute("data-cmd"); kw = t.getAttribute("data-kw"); verb = t.getAttribute("data-verb");
     if (cmd) { run(cmd); }
-    else if (kw) { finishTyping(); if (PC.isDir(kw)) { run(kw); } else { openSheet(kw); } }
-    else if (t === sheet || t === menu) { closeSheet(); closeMenu(); }
+    else if (kw) { finishTyping(); tapWord(kw); }
+    else if (verb) {
+      /* scelta l'azione, il cassetto si chiude: la riga mostra «usa …» e si tocca la parola nel testo */
+      Suono.init(); Suono.play("tocco"); setPending(pending === verb ? null : verb); setDrawer(false);
+    }
     else if (t.id === "log" || (t.parentNode && t.parentNode.className && String(t.parentNode.className).indexOf("turn") === 0)) { finishTyping(); }
   });
-  $("menu-btn").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); closeSheet(); menu.className = menu.className === "sheet" ? "sheet off" : "sheet"; syncSound(); });
-  function syncSound() { $("m-suono").textContent = Suono.isOn() ? "SUONO: SÌ" : "SUONO: NO"; }
-  $("m-suono").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setOn(!Suono.isOn()); syncSound(); });
-  /* ricominciare: due tocchi */
-  function arm(id, label, cmd) {
-    $(id).addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (this.getAttribute("data-armed")) { this.removeAttribute("data-armed"); this.textContent = label; closeMenu(); run(cmd); return; }
-      this.setAttribute("data-armed", "1"); this.textContent = "SICURO? TOCCA ANCORA";
-    });
+
+  /* ---------- Aa: suono, testo, ricomincia, storie ---------- */
+  var prefs = { size: 1 };
+  try { var pp = JSON.parse(localStorage.getItem("ascii.prefs") || "null"); if (pp && (pp.size === 2 || pp.size === 3)) { prefs.size = pp.size; } } catch (e) { /* predefinite */ }
+  function syncPrefs() {
+    var i;
+    app.className = (film ? "app film" : "app") + " t" + prefs.size + (drawer.className === "drawer" ? " open" : "");
+    for (i = 1; i <= 3; i++) { $("size-" + i).setAttribute("aria-pressed", prefs.size === i ? "true" : "false"); }
+    $("snd-on").setAttribute("aria-pressed", Suono.isOn() ? "true" : "false"); $("snd-off").setAttribute("aria-pressed", Suono.isOn() ? "false" : "true");
   }
-  arm("m-capo", "DA CAPO", "ricomincia"); arm("m-cap", "RIFAI IL CAPITOLO", "ricomincia capitolo");
+  function setSize(n) { prefs.size = n; try { localStorage.setItem("ascii.prefs", JSON.stringify(prefs)); } catch (e) { /* non indispensabile */ } syncPrefs(); }
+  $("prefs-btn").addEventListener("click", function (ev) {
+    var box = $("prefs"), open = box.className.indexOf("off") >= 0;
+    ev.stopPropagation(); disarm();
+    box.className = open ? "prefs" : "prefs off"; this.className = open ? "chip on" : "chip"; this.setAttribute("aria-expanded", open ? "true" : "false");
+    syncPrefs();
+  });
+  $("snd-on").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setOn(true); syncPrefs(); });
+  $("snd-off").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.setOn(false); syncPrefs(); });
+  $("size-1").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(1); });
+  $("size-2").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(2); });
+  $("size-3").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(3); });
+  /* ricominciare: due tocchi, perché si perde la partita */
+  var ARM = [["m-cap", "Capitolo", "ricomincia capitolo"], ["m-capo", "Da capo", "ricomincia"]];
+  function disarm() { for (var i = 0; i < ARM.length; i++) { var b = $(ARM[i][0]); b.removeAttribute("data-armed"); b.textContent = ARM[i][1]; b.className = "chip"; } }
+  ARM.forEach(function (a) {
+    $(a[0]).addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (this.getAttribute("data-armed")) { disarm(); setDrawer(false); run(a[2]); return; }
+      disarm(); this.setAttribute("data-armed", "1"); this.textContent = "Sicuro? Tocca ancora"; this.className = "chip on";
+    });
+  });
   $("end-again").addEventListener("click", function () { $("end").className = "veil full off"; begin(true); });
 
   /* ---------- si comincia ---------- */
@@ -5407,6 +5483,7 @@ var Suono = (function () {
   if (fromNew) { try { window.location.hash = ""; } catch (e) { /* resta */ } }
   /* dietro il titolo: la scena dove la partita è rimasta, o la prima */
   try { PC.start(false); setScene(roomScene()); } catch (e) { scene = ""; }
+  syncPrefs();
   fit();
   requestAnimationFrame(frame);
   $("start-btn").addEventListener("click", function () {

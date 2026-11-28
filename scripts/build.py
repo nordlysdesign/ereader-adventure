@@ -214,7 +214,7 @@ button { font: inherit; }
 #caption, #skip { display: none; }
 .film #stage { flex: 1 1 auto; height: auto; border-bottom: 0; }
 .film #cv, .film #cvf { top: 0; transform: none; }
-.film #room, .film #log, .film #bar { display: none; }
+.film #room, .film #log, .film #drawer, .film .cmd { display: none; }
 .film #skip { display: block; position: absolute; right: 10px; top: 10px; background: rgba(10, 12, 17, 0.7); }
 .film #caption { display: block; position: absolute; left: 0; right: 0; bottom: 0; min-height: 36%; padding: 34px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(10, 12, 17, 0), #0a0c11 26%); }
 #caption p { margin: 0; font-family: 'Old Standard TT', Georgia, serif; font-size: 19px; line-height: 1.42; color: #efe8d6; }
@@ -237,20 +237,31 @@ button { font: inherit; }
 dl.rows { margin: 0 0 10px; font-size: 13.5px; }
 dl.rows dt { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #7f8c9b; margin-top: 6px; }
 dl.rows dd { margin: 0; }
-#bar { flex: 0 0 auto; border-top: 1px solid #232b37; background: #0d1016; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
-.row { display: flex; gap: 6px; overflow-x: auto; align-items: center; padding: 3px 0; scrollbar-width: none; }
-.row::-webkit-scrollbar { display: none; }
-#bag { flex: 1 1 auto; min-width: 0; }
+/* in basso, come sull'e-reader: la riga di comando, e il cassetto che si apre con COMANDI */
+/* con il cassetto aperto la scena si abbassa, così la riga di comando resta in vista */
+.app.open #stage { height: 22vh; }
+.app.open #log { display: none; }
+.drawer { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-top: 1px solid #232b37; background: #0d1016; padding: 6px 10px 6px; }
+.drawer.off, .prefs.off { display: none; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 0; }
+.lab { display: block; margin: 6px 0 0; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #5f6b7a; }
+.prefs { margin: 6px 0 4px; padding: 8px 8px 4px; border: 1px solid #232b37; }
+.sw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.sw span { flex: 0 0 88px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #7f8c9b; }
+.chip.on, .chip[aria-pressed="true"] { background: #f5a742; border-color: #f5a742; color: #0a0c11; }
+.cmd { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin: 0; border-top: 1px solid #232b37; background: #0d1016; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.cmd label { color: #f5a742; font-weight: 600; }
+.cmd input { flex: 1 1 auto; min-width: 0; font: 400 16px 'IBM Plex Mono', Menlo, monospace; color: #efe8d6; background: transparent; border: 0; border-bottom: 1px solid #3a4656; border-radius: 0; padding: 8px 2px; outline: none; }
+.cmd input:focus { border-bottom-color: #f5a742; }
+.cmd input::placeholder { color: #5f6b7a; }
+.app.t2 #log { font-size: 17px; } .app.t2 #log .note { font-size: 15px; }
+.app.t3 #log { font-size: 19.5px; } .app.t3 #log .note { font-size: 17px; }
 .chip { flex: 0 0 auto; font: 600 12.5px/1 'IBM Plex Mono', Menlo, monospace; color: #c9d3de; background: transparent; border: 1px solid #3a4656; border-radius: 3px; padding: 0 11px; min-height: 40px; white-space: nowrap; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .chip.dir { border-color: #6388bd; color: #b9c9db; }
 .chip.item { border-style: dashed; font-weight: 400; }
 .chip.big { min-height: 52px; font-size: 13.5px; border-color: #f5a742; color: #f5a742; white-space: normal; text-align: center; }
 .chip.main { background: #f5a742; border-color: #f5a742; color: #0a0c11; min-height: 52px; font-size: 14px; padding: 0 22px; }
-.sheet { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(5, 6, 9, 0.62); }
-.sheet.off, .veil.off { display: none; }
-.pane { background: #10141b; border-top: 1px solid #f5a742; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
-.pane h3 { margin: 0 0 10px; font: italic 400 23px 'Old Standard TT', Georgia, serif; color: #fff3dc; }
-.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.veil.off { display: none; }
 .veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 26px calc(9vh + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(rgba(10, 12, 17, 0.05), rgba(10, 12, 17, 0.96) 52%); }
 .veil.full { background: rgba(10, 12, 17, 0.94); justify-content: center; padding-bottom: 0; }
 .veil h1 { font: 400 34px/1.1 'Old Standard TT', Georgia, serif; letter-spacing: 6px; text-transform: uppercase; color: #fff3dc; margin: 0; }
@@ -272,21 +283,40 @@ ASCII_HTML = r"""<!DOCTYPE html>
 <div class="app" id="app">
   <div id="stage"><canvas id="cv" role="img" aria-label="La scena, disegnata a caratteri"></canvas><canvas id="cvf" role="img" aria-label="La scena, disegnata a caratteri" style="display:none"></canvas><div id="room"></div><button type="button" class="chip" id="skip">SALTA ›</button><div id="caption" aria-live="polite"></div></div>
   <div id="log" aria-live="polite"></div>
-  <div id="bar">
+  <div class="drawer off" id="drawer">
+    <div class="row refs">
+      <button type="button" class="chip" data-cmd="scheda">SCHEDA</button>
+      <button type="button" class="chip" data-cmd="mappa">MAPPA</button>
+      <button type="button" class="chip" data-cmd="salva">SALVA</button>
+      <button type="button" class="chip" data-cmd="indizio">INDIZIO</button>
+      <button type="button" class="chip" data-cmd="aiuto" aria-label="Aiuto">?</button>
+      <button type="button" class="chip" id="prefs-btn" aria-expanded="false" aria-controls="prefs">Aa</button>
+    </div>
+    <div class="prefs off" id="prefs">
+      <div class="sw"><span>Suono</span><button type="button" class="chip" id="snd-on">Sì</button><button type="button" class="chip" id="snd-off">No</button></div>
+      <div class="sw"><span>Testo</span><button type="button" class="chip" id="size-1" aria-label="Testo normale">A</button><button type="button" class="chip" id="size-2" aria-label="Testo grande">A+</button><button type="button" class="chip" id="size-3" aria-label="Testo molto grande">A++</button></div>
+      <div class="sw"><span>Ricomincia</span><button type="button" class="chip" id="m-cap">Capitolo</button><button type="button" class="chip" id="m-capo">Da capo</button></div>
+      <div class="sw"><span>Storie</span><button type="button" class="chip" data-cmd="storie">Cambia storia</button><button type="button" class="chip" data-cmd="prologo">Prologo</button></div>
+    </div>
+    <span class="lab">Rotta</span>
     <div class="row" id="dirs"></div>
-    <div class="row"><div class="row" id="bag"></div><button type="button" class="chip" id="menu-btn" aria-label="Menu">≡ MENU</button></div>
+    <span class="lab">Azioni</span>
+    <div class="row" id="verbs">
+      <button type="button" class="chip" data-verb="esamina">ESAMINA</button>
+      <button type="button" class="chip" data-verb="prendi">PRENDI</button>
+      <button type="button" class="chip" data-verb="apri">APRI</button>
+      <button type="button" class="chip" data-verb="usa">USA</button>
+      <button type="button" class="chip" data-verb="dai">DAI</button>
+      <button type="button" class="chip" data-verb="parla">PARLA</button>
+    </div>
+    <span class="lab">Con te</span>
+    <div class="row" id="bag"></div>
   </div>
-  <div class="sheet off" id="sheet"><div class="pane"><h3 id="sheet-word"></h3><div class="grid" id="sheet-grid"></div></div></div>
-  <div class="sheet off" id="menu"><div class="pane"><div class="grid">
-    <button type="button" class="chip big" data-cmd="scheda">SCHEDA</button>
-    <button type="button" class="chip big" data-cmd="mappa">MAPPA</button>
-    <button type="button" class="chip big" data-cmd="indizio">INDIZIO</button>
-    <button type="button" class="chip big" data-cmd="prologo">PROLOGO</button>
-    <button type="button" class="chip big" id="m-suono">SUONO: SÌ</button>
-    <button type="button" class="chip big" data-cmd="storie">STORIE</button>
-    <button type="button" class="chip big" id="m-cap" style="grid-column: 1 / 3">RIFAI IL CAPITOLO</button>
-    <button type="button" class="chip big" id="m-capo">DA CAPO</button>
-  </div></div></div>
+  <form class="cmd" id="cmd-form" autocomplete="off">
+    <label for="cmd-input">&gt;</label>
+    <input id="cmd-input" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="scrivi un comando">
+    <button type="button" class="chip" id="drawer-btn" aria-expanded="false" aria-controls="drawer">COMANDI</button>
+  </form>
   <div class="veil" id="title">
     <h1>%(title)s</h1>
     <div class="sub">%(sub)s</div>
