@@ -227,6 +227,7 @@
     while (bag.firstChild) { bag.removeChild(bag.firstChild); }
     for (i = 0; i < inv.length; i++) { b = el("button", "chip item", inv[i].label); b.setAttribute("data-kw", inv[i].word); bag.appendChild(b); }
     Suono.amb(S.ambience(st.room, st.ch), S.random(st.room, st.ch));
+    if (S.music) { Suono.music(S.music(st.room, st.ch, st.end)); }
   }
 
   /* dove la storia, in questo stile, si ferma prima della fine: la prova si chiude */
@@ -318,6 +319,7 @@
     app.className = (film ? "app film" : "app") + " t" + prefs.size + (drawer.className === "drawer" ? " open" : "");
     for (i = 1; i <= 3; i++) { $("size-" + i).setAttribute("aria-pressed", prefs.size === i ? "true" : "false"); }
     $("snd-on").setAttribute("aria-pressed", Suono.isOn() ? "true" : "false"); $("snd-off").setAttribute("aria-pressed", Suono.isOn() ? "false" : "true");
+    $("mus-on").setAttribute("aria-pressed", Suono.isMusicOn() ? "true" : "false"); $("mus-off").setAttribute("aria-pressed", Suono.isMusicOn() ? "false" : "true");
   }
   function setSize(n) { prefs.size = n; try { localStorage.setItem("ascii.prefs", JSON.stringify(prefs)); } catch (e) { /* non indispensabile */ } syncPrefs(); }
   $("prefs-btn").addEventListener("click", function (ev) {
@@ -328,6 +330,8 @@
   });
   $("snd-on").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setOn(true); syncPrefs(); });
   $("snd-off").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.setOn(false); syncPrefs(); });
+  $("mus-on").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.init(); Suono.setMusic(true); syncPrefs(); });
+  $("mus-off").addEventListener("click", function (ev) { ev.stopPropagation(); Suono.setMusic(false); syncPrefs(); });
   $("size-1").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(1); });
   $("size-2").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(2); });
   $("size-3").addEventListener("click", function (ev) { ev.stopPropagation(); setSize(3); });
@@ -358,7 +362,7 @@
     if (st.resumed) { renderBlocks(st.blocks, null); return; }
     roomEl.textContent = "";
     Suono.amb(S.ambience(PC.status().room, 1), []);
-    playFilm(S.prologo(prologueTexts()), function () { renderBlocks(st.blocks.filter(function (b) { return b.t !== "note"; }).concat([{ t: "note", s: "Tocca una parola accesa per scegliere cosa farne. In basso: dove puoi andare, cosa hai con te, e il menu." }]), null); });
+    playFilm(S.prologo(prologueTexts()), function () { renderBlocks(st.blocks.filter(function (b) { return b.t !== "note"; }).concat([{ t: "note", s: "Scrivi un comando, oppure tocca un'azione e poi una parola sottolineata. COMANDI apre il cassetto; in Aa ci sono suoni e musica." }]), null); });
   }
   var fromNew = window.location.hash === "#nuova";
   if (fromNew) { try { window.location.hash = ""; } catch (e) { /* resta */ } }

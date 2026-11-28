@@ -86,6 +86,14 @@ var AsciiStory = (function () {
       if (/Polizia/.test(room)) { return ["macchina"]; }
       return [];
     },
+    /* la musica: un tema per zona */
+    music: function (room, ch, end) {
+      if (end) { return "fine"; }
+      if (ch === 4 && /Sala della lanterna|Cala|Ai piedi/.test(room)) { return "tensione"; }
+      if (/Locanda|Camera|Polizia|Casa/.test(room)) { return "interno"; }
+      if (/Sentiero|faro|lanterna/.test(room)) { return "alto"; }
+      return ch === 4 ? "tensione" : "esterno";
+    },
     cues: [[/Paghi con un biglietto grosso/, "gettone"], [/La chiave grossa gira/, "ferro"], [/La chiavetta d'ottone entra/, "ferro"], [/Sposti la leva su MANUALE/, "scatto"]]
   };
   function fin(blocks, i) {

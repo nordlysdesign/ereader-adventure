@@ -112,6 +112,14 @@ var AsciiStory = (function () {
       if (/Coronamento|Strada/.test(room) && ch >= 3) { return ["onda", "goccia"]; }
       return [];
     },
+    /* la musica: un tema per zona */
+    music: function (room, ch, end) {
+      if (end) { return "fine"; }
+      if (/centralino/.test(room) || (ch === 4 && /Coronamento|Strada/.test(room))) { return "tensione"; }
+      if (/Albergo|Camera|cappella|Direzione|Baracca/.test(room)) { return "interno"; }
+      if (/Coronamento|Cunicolo|Strada/.test(room)) { return "alto"; }
+      return ch === 4 ? "tensione" : "esterno";
+    },
     /* parole del testo che fanno partire un suono */
     cues: [[/Milano in cabina/, "squillo"], [/La chiavetta di Marta entra/, "ferro"], [/La chiave grossa gira/, "ferro"], [/Il tappo di latta viene via/, "scatto"], [/Metti la cuffia/, "scatto"]]
   };
